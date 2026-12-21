@@ -133,9 +133,9 @@ export function JobCard({ job, onDismiss }: { job: FeedJob; onDismiss: (jobIds: 
 
       {open && (
         <div id={detailsId} className="space-y-3 border-t bg-background/60 px-4 py-3.5 text-sm sm:px-5">
-          {job.reasons.length > 0 && (
+          {job.reasons.some((r) => !/not stated/i.test(r)) && (
             <ul className="space-y-1.5" aria-label="Why this fits you">
-              {job.reasons.map((r) => (
+              {job.reasons.filter((r) => !/not stated/i.test(r)).map((r) => (
                 <li key={r} className="flex items-start gap-2">
                   {/stretch/i.test(r) ? <AlertCircle className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden="true" /> : <Check className={cn("mt-0.5 size-4 shrink-0", /not stated/i.test(r) ? "text-muted-foreground" : "text-ok")} aria-hidden="true" />}
                   <span className={/not stated/i.test(r) ? "text-muted-foreground" : undefined}>{r}</span>
@@ -210,7 +210,7 @@ export function JobCard({ job, onDismiss }: { job: FeedJob; onDismiss: (jobIds: 
           Not for me<span className="sr-only">: {job.title} at {job.company}</span>
         </button>
         <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={detailsId} className="ml-auto inline-flex h-10 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2 text-sm text-primary hover:bg-primary-soft">
-          {many ? `${job.openings.length} openings · why` : "Why this match"}
+          {many ? <>{job.openings.length} openings<span className="hidden sm:inline"> · why</span></> : "Why this match"}
           <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden="true" />
         </button>
       </div>

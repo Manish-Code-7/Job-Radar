@@ -19,7 +19,7 @@ async function landingData() {
       db.execute(sql`select * from (
           select distinct on (c.id) j.title, c.name as company, j.cities, j.min_years, j.last_verified_at
           from jobs j join companies c on c.id = j.company_id
-          where j.status = 'open' and j.freshers_eligible and j.last_verified_at > now() - interval '36 hours' and length(j.title) < 60
+          where j.status = 'open' and j.freshers_eligible and j.track <> 'other' and j.last_verified_at > now() - interval '36 hours' and length(j.title) < 60
           order by c.id, j.first_seen_at desc) t
         order by last_verified_at desc limit 6`),
     ]);
