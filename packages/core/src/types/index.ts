@@ -35,7 +35,7 @@ export const API_TIER_ATS: readonly Ats[] = [
 export const COMPANY_KINDS = ["product", "gcc", "startup", "mnc", "services", "staffing"] as const;
 export type CompanyKind = (typeof COMPANY_KINDS)[number];
 
-export const TRACKS = ["software", "ai_ml", "devops", "data", "qa", "other"] as const;
+export const TRACKS = ["software", "ai_ml", "devops", "data", "qa", "hardware", "other"] as const;
 export type Track = (typeof TRACKS)[number];
 
 export const JOB_STATUSES = ["pending", "open", "changed", "unknown", "closed", "archived"] as const;

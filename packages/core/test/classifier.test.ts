@@ -187,7 +187,7 @@ describe("AI enrichment", () => {
   });
   it("is skipped for rule-rejected jobs, and invalid output is ignored", async () => {
     const bad: JobEnricher = { enrich: async () => ({ skills: [], track: "nope" as never, freshersEligible: true, summary: "x" }) };
-    expect((await classify(raw("Senior Engineer"), acme, ai)).classifierVersion).toBe("rules-1");
-    expect((await classify(raw("Backend Engineer"), acme, bad)).classifierVersion).toBe("rules-1");
+    expect((await classify(raw("Senior Engineer"), acme, ai)).classifierVersion).toBe("rules-2");
+    expect((await classify(raw("Backend Engineer"), acme, bad)).classifierVersion).toBe("rules-2");
   });
 });

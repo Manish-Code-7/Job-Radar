@@ -145,6 +145,32 @@ async function main() {
         console.log(JSON.stringify(await deps.browser().applyProbe(values.url)));
         break;
       }
+      case "backfill": {
+        // 1) Re-file each open job's field (track) from its title with the current rules.
+        // 2) Compute the missing embeddings, using the same text as ingest.
+        const { trackFromTitle } = await import("@job-radar/core");
+        const { embed } = await import("./embeddings");
+        const open = await deps.db.select({ id: jobs.id, title: jobs.title, track: jobs.track, skills: jobs.skills, summary: jobs.summary, embedding: jobs.embedding }).from(jobs).where(eq(jobs.status, "open"));
+        let retracked = 0;
+        for (const j of open) {
+          const t = trackFromTitle(j.title) ?? "other";
+          if (t !== j.track) {
+            await deps.db.update(jobs).set({ track: t }).where(eq(jobs.id, j.id));
+            retracked++;
+          }
+        }
+        const missing = open.filter((j) => !j.embedding);
+        let embedded = 0;
+        for (let i = 0; i < missing.length; i += 32) {
+          const batch = missing.slice(i, i + 32);
+          const vecs = await embed(batch.map((j) => `${j.title}. ${j.skills.join(", ")}. ${j.summary ?? ""}`));
+          if (!vecs) break;
+          for (let k = 0; k < batch.length; k++) await deps.db.update(jobs).set({ embedding: vecs[k]! }).where(eq(jobs.id, batch[k]!.id));
+          embedded += batch.length;
+        }
+        console.log({ open: open.length, retracked, missingEmbeddings: missing.length, embedded });
+        break;
+      }
       case "match": {
         const { recomputeAll } = await import("./matching");
         console.log(await recomputeAll(deps));

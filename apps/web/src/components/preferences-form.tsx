@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Hint, Input, Label } from "@/components/ui/input";
 import { Chips } from "./chips";
 
-export const TRACK_OPTIONS = ["software", "ai_ml", "devops", "data", "qa"] as const;
-export const TRACK_LABEL: Record<string, string> = { software: "Software", ai_ml: "AI / ML", devops: "DevOps / SRE", data: "Data", qa: "QA / Testing", other: "Other" };
+export const TRACK_OPTIONS = ["software", "ai_ml", "devops", "data", "qa", "hardware"] as const;
+export const TRACK_LABEL: Record<string, string> = { software: "Software", ai_ml: "AI / ML", devops: "DevOps / SRE", data: "Data", qa: "QA / Testing", hardware: "Embedded & VLSI", other: "Other" };
 const KIND_OPTIONS = ["services", "staffing", "startup", "mnc", "gcc", "product"] as const;
 const KIND_LABEL: Record<string, string> = { services: "IT services", staffing: "Staffing agencies", startup: "Startups", mnc: "MNCs", gcc: "GCCs", product: "Product companies" };
 

@@ -316,6 +316,8 @@ export const profiles = pgTable("profiles", {
   tracks: text("tracks").array().notNull().default(sql`'{}'::text[]`),
   minPayLpa: real("min_pay_lpa"),
   avoidKinds: text("avoid_kinds").array().notNull().default(sql`'{}'::text[]`),
+  /** Companies the user chose to hide ("Not for me → not interested in this company"). Company ids. */
+  hiddenCompanies: text("hidden_companies").array().notNull().default(sql`'{}'::text[]`),
   onboardedAt: ts("onboarded_at"),
   embedding: vector("embedding", { dimensions: 384 }),
   matchesComputedAt: ts("matches_computed_at"),
@@ -354,6 +356,8 @@ export const matches = pgTable(
     reasons: text("reasons").array().notNull().default(sql`'{}'::text[]`),
     gaps: text("gaps").array().notNull().default(sql`'{}'::text[]`),
     dismissedAt: ts("dismissed_at"),
+    /** Why the user said "Not for me" (field, seniority, location, company, other); used to tune recommendations. */
+    dismissReason: text("dismiss_reason"),
     computedAt: ts("computed_at").notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.jobId] }), index("matches_user_score_idx").on(t.userId, t.score)],

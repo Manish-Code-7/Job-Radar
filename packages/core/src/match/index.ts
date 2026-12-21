@@ -1,3 +1,4 @@
+import { canonicalSkill } from "../skills";
 import type { CompanyKind, Track } from "../types";
 
 export interface MatchProfile {
@@ -38,7 +39,23 @@ export interface MatchResult {
 
 export const WEIGHTS = { skills: 0.45, semantic: 0.35, freshness: 0.1, company: 0.1 } as const;
 
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9+#]/g, "");
+const norm = (s: string) => canonicalSkill(s).toLowerCase().replace(/[^a-z0-9+#]/g, "");
+
+/** Skills close enough that knowing one is half-credit for the other (Spring → Spring Boot, JS → TS…). */
+const FAMILIES: string[][] = [
+  ["javascript", "typescript", "nodejs", "react", "nextjs", "angular", "vue", "express", "nestjs"],
+  ["java", "spring", "springboot", "hibernate", "kotlin"],
+  ["python", "django", "flask", "fastapi", "pandas", "numpy"],
+  ["machinelearning", "deeplearning", "pytorch", "tensorflow", "keras", "scikitlearn", "nlp", "computervision", "llms", "generativeai", "rag", "langchain"],
+  ["sql", "postgresql", "mysql", "sqlserver", "oracledatabase", "sqlite"],
+  ["aws", "gcp", "azure", "docker", "kubernetes", "terraform", "cicd", "linux"],
+  ["c", "c++", "embeddedc", "rtos", "microcontrollers"],
+  ["verilog", "systemverilog", "vhdl", "uvm", "fpga"],
+  ["selenium", "playwright", "cypress", "automationtesting", "pytest", "junit"],
+  ["powerbi", "tableau", "excel", "statistics"],
+];
+const FAMILY_OF = new Map<string, number>();
+FAMILIES.forEach((f, i) => f.forEach((s) => FAMILY_OF.set(s, i)));
 
 /** Hard filters: returns the reason a job is excluded, or null if it passes. */
 export function hardFilter(p: MatchProfile, j: MatchJob): string | null {
@@ -79,10 +96,14 @@ export function freshness(j: Pick<MatchJob, "firstSeenAt" | "postedAt">, now = n
 
 export function scoreMatch(p: MatchProfile, j: MatchJob, now = new Date()): MatchResult {
   const mine = new Map(p.skills.map((s) => [norm(s), s]));
-  const matched = j.skills.filter((s) => mine.has(norm(s)));
-  const missing = j.skills.filter((s) => !mine.has(norm(s)));
+  const myFamilies = new Set([...mine.keys()].map((k) => FAMILY_OF.get(k)).filter((x): x is number => x !== undefined));
+  const jobSkills = [...new Map(j.skills.map((s) => [norm(s), s])).values()]; // de-duplicate spellings
+  const matched = jobSkills.filter((s) => mine.has(norm(s)));
+  const related = jobSkills.filter((s) => !mine.has(norm(s)) && myFamilies.has(FAMILY_OF.get(norm(s)) ?? -1));
+  const missing = jobSkills.filter((s) => !mine.has(norm(s)) && !related.includes(s));
   // No skills listed → neutral. Count overlap against at least 4 skills so a job listing only 2–3 can't max it out.
-  const skillScore = j.skills.length ? Math.min(1, matched.length / Math.max(4, Math.min(j.skills.length, 8))) : 0.5;
+  const credit = matched.length + 0.5 * related.length;
+  const skillScore = jobSkills.length ? Math.min(1, credit / Math.max(4, Math.min(jobSkills.length, 8))) : 0.5;
   const semanticScore = p.embedding?.length && j.embedding?.length ? semanticFromCosine(cosine(p.embedding, j.embedding)) : null;
   const freshnessScore = freshness(j, now);
   const companyScore = j.companyKind === "services" || j.companyKind === "staffing" ? 0.3 : 1;
@@ -96,6 +117,7 @@ export function scoreMatch(p: MatchProfile, j: MatchJob, now = new Date()): Matc
 
   const reasons: string[] = [];
   if (matched.length) reasons.push(`You know ${matched.slice(0, 4).join(", ")}${matched.length > 4 ? ` +${matched.length - 4} more` : ""}`);
+  if (related.length) reasons.push(`Close to what you know: ${related.slice(0, 3).join(", ")}`);
   if (j.minYears == null) reasons.push("Experience not stated");
   else if (j.minYears <= p.experienceMonths / 12) reasons.push(j.minYears === 0 ? "Open to freshers" : `Asks ${j.minYears}+ yr, you have ${(p.experienceMonths / 12).toFixed(1).replace(/\.0$/, "")}`);
   else reasons.push(`Asks ${j.minYears}+ yr: a stretch`);

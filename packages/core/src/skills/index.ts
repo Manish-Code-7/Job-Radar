@@ -9,6 +9,7 @@ export const SKILL_CATALOG = {
   Databases: ["PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "Oracle Database", "SQL Server", "Cassandra", "DynamoDB", "Elasticsearch", "Firebase", "Supabase"],
   "Cloud & DevOps": ["AWS", "GCP", "Azure", "Docker", "Kubernetes", "Terraform", "Ansible", "Jenkins", "GitHub Actions", "CI/CD", "Linux", "Nginx", "Prometheus", "Grafana", "Helm", "Serverless"],
   "Data & AI": ["Machine Learning", "Deep Learning", "NLP", "Computer Vision", "LLMs", "Generative AI", "RAG", "LangChain", "PyTorch", "TensorFlow", "Keras", "scikit-learn", "Hugging Face", "Pandas", "NumPy", "Matplotlib", "Spark", "Kafka", "Airflow", "dbt", "Snowflake", "Databricks", "Tableau", "Power BI", "Excel", "Statistics"],
+  "Embedded & VLSI": ["Embedded C", "Verilog", "SystemVerilog", "VHDL", "UVM", "FPGA", "RTOS", "ARM", "Microcontrollers", "PCB Design", "Cadence", "Synopsys", "Static Timing Analysis", "Device Drivers"],
   "Testing & QA": ["Selenium", "Playwright", "Cypress", "JUnit", "PyTest", "Jest", "Postman", "Manual Testing", "Automation Testing"],
   "Tools & concepts": ["Git", "Jira", "Figma", "Data Structures", "Algorithms", "OOP", "System Design", "Microservices", "Agile", "Operating Systems", "Computer Networks", "DBMS"],
 } as const;
@@ -60,5 +61,6 @@ export const POPULAR_BY_TRACK: Record<string, string[]> = {
   ai_ml: ["Python", "Machine Learning", "Deep Learning", "PyTorch", "TensorFlow", "NLP", "LLMs", "Pandas", "scikit-learn", "SQL"],
   devops: ["Linux", "Docker", "Kubernetes", "AWS", "Terraform", "CI/CD", "Jenkins", "Bash", "Git", "Prometheus"],
   data: ["SQL", "Python", "Excel", "Power BI", "Tableau", "Pandas", "Spark", "Airflow", "Statistics", "Snowflake"],
+  hardware: ["C", "C++", "Embedded C", "Verilog", "SystemVerilog", "UVM", "FPGA", "RTOS", "Linux", "Python"],
   qa: ["Selenium", "Java", "Python", "Manual Testing", "Automation Testing", "Postman", "Cypress", "Playwright", "SQL", "Jira"],
 };

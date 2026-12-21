@@ -1,14 +1,16 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, RefreshCw, SearchX, SlidersHorizontal } from "lucide-react";
+import { BadgeCheck, RefreshCw, Search, SearchX, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { JobCard, type FeedJob } from "@/components/job-card";
+import { JobCard, type DismissReason, type FeedJob } from "@/components/job-card";
 import { TRACK_LABEL } from "@/components/preferences-form";
 import { cn } from "@/lib/utils";
 import { useTRPC } from "@/trpc/client";
 
-type Track = "software" | "ai_ml" | "devops" | "data" | "qa" | "other";
+type Track = "software" | "ai_ml" | "devops" | "data" | "qa" | "hardware" | "other";
+type Strength = "all" | "good" | "strong";
+const REASON_TOAST: Record<DismissReason, string> = { field: "Got it. Fewer jobs like this.", seniority: "Got it. We\u2019ll favour more junior roles.", location: "Got it. Check your cities in Settings.", company: "Hidden. Manage hidden companies in Settings.", other: "Removed from your matches." };
 
 function greeting() {
   const h = new Date().getHours();
@@ -28,6 +30,19 @@ export default function Feed() {
   const [city, setCity] = useState("");
   const [remoteOnly, setRemoteOnly] = useState(false);
   const [sort, setSort] = useState<"best" | "newest">("best");
+  const [minStrength, setMinStrength] = useState<Strength>("all");
+  const [qText, setQText] = useState("");
+  const [q, setQ] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => {
+    const t = setTimeout(() => setQ(qText.trim()), 300); // debounce typing
+    return () => clearTimeout(t);
+  }, [qText]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(t);
+  }, [toast]);
   // Clock-dependent text is computed in the browser only (server runs in UTC, users are in IST).
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -41,7 +56,7 @@ export default function Feed() {
     if (p && (!p.onboardedAt || !p.consentAt || p.consentWithdrawnAt)) window.location.replace("/onboarding");
   }, [p]);
 
-  const input = { track: track === "all" ? undefined : track, city: city || undefined, remoteOnly: remoteOnly || undefined, sort };
+  const input = { track: track === "all" ? undefined : track, city: city || undefined, remoteOnly: remoteOnly || undefined, sort, minStrength, q: q || undefined };
   const feed = useQuery({
     ...trpc.me.feed.queryOptions(input),
     enabled: !!p?.onboardedAt,
@@ -52,8 +67,11 @@ export default function Feed() {
   });
   const dismiss = useMutation(
     trpc.me.dismiss.mutationOptions({
-      onMutate: ({ jobId }) => {
-        qc.setQueryData(trpc.me.feed.queryKey(input), (old) => (old ? { ...old, jobs: old.jobs.filter((j) => j.jobId !== jobId) } : old));
+      onMutate: ({ jobIds, reason, companyId }) => {
+        qc.setQueryData(trpc.me.feed.queryKey(input), (old) =>
+          old ? { ...old, jobs: old.jobs.filter((j) => !jobIds.includes(j.jobId) && !(reason === "company" && j.companyId === companyId)) } : old,
+        );
+        if (reason) setToast(REASON_TOAST[reason]);
       },
     }),
   );
@@ -61,7 +79,7 @@ export default function Feed() {
 
   const computing = !!feed.data && !feed.data.upToDate;
   const tracks: (Track | "all")[] = ["all", ...((p?.tracks.length ? p.tracks : ["software", "ai_ml", "devops", "data", "qa"]) as Track[])];
-  const filtered = track !== "all" || !!city || remoteOnly;
+  const filtered = track !== "all" || !!city || remoteOnly || minStrength !== "all" || !!q;
   const firstName = (p?.name ?? "").split(" ")[0];
   const count = feed.data?.jobs.length ?? 0;
 
@@ -84,6 +102,11 @@ export default function Feed() {
       </header>
 
       <section aria-label="Filters" className="-mx-4 mb-5 space-y-2.5 border-y bg-background/90 px-4 py-3 backdrop-blur-md sm:sticky sm:top-16 sm:z-20 sm:mx-0 sm:rounded-xl sm:border sm:bg-card sm:px-3">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <label htmlFor="q" className="sr-only">Search title or company</label>
+          <input id="q" type="search" value={qText} onChange={(e) => setQText(e.target.value)} placeholder="Search title or company, e.g. backend, Google" className="h-10 w-full rounded-lg border bg-card pl-9 pr-3 text-[15px] outline-none focus:border-primary" />
+        </div>
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="radiogroup" aria-label="Role">
           {tracks.map((t) => (
             <button key={t} type="button" role="radio" aria-checked={track === t} onClick={() => setTrack(t)} className={cn("h-9 shrink-0 cursor-pointer rounded-full border px-3.5 text-sm transition-colors", track === t ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground")}>
@@ -100,6 +123,12 @@ export default function Feed() {
           <label className={cn("inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm", remoteOnly ? "border-primary bg-primary-soft text-primary" : "bg-card")}>
             <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={remoteOnly} onChange={(e) => setRemoteOnly(e.target.checked)} />Remote
           </label>
+          <label className="sr-only" htmlFor="strength">Match strength</label>
+          <select id="strength" value={minStrength} onChange={(e) => setMinStrength(e.target.value as Strength)} className="h-9 shrink-0 cursor-pointer rounded-lg border bg-card px-2.5 text-sm">
+            <option value="all">Any match</option>
+            <option value="good">Good matches+</option>
+            <option value="strong">Strong only</option>
+          </select>
           <div role="radiogroup" aria-label="Sort" className="ml-auto inline-flex shrink-0 rounded-lg border bg-card p-0.5">
             {(["best", "newest"] as const).map((o) => (
               <button key={o} type="button" role="radio" aria-checked={sort === o} onClick={() => setSort(o)} className={cn("h-8 cursor-pointer rounded-md px-3 text-sm", sort === o ? "bg-primary-soft font-medium text-primary" : "text-muted-foreground hover:text-foreground")}>
@@ -128,7 +157,7 @@ export default function Feed() {
         </div>
       ) : count ? (
         <ul className="space-y-3">
-          {feed.data!.jobs.map((j) => <li key={j.jobId}><JobCard job={j as FeedJob} onDismiss={(jobId) => dismiss.mutate({ jobId })} /></li>)}
+          {feed.data!.jobs.map((j) => <li key={j.jobId}><JobCard job={j as FeedJob} onDismiss={(jobIds, reason, companyId) => dismiss.mutate({ jobIds, reason, companyId })} /></li>)}
         </ul>
       ) : !computing ? (
         <div className="rounded-xl border bg-card px-6 py-12 text-center">
@@ -137,7 +166,7 @@ export default function Feed() {
           </span>
           <h2 className="mt-4 font-semibold">{filtered ? "Nothing with these filters" : "No matches yet"}</h2>
           <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">
-            {filtered ? "Try another role or city, or turn off Remote." : "We verify new openings every few hours. These changes would show you more:"}
+            {filtered ? "Try another role, city or search, or show any match strength." : "We verify new openings every few hours. These changes would show you more:"}
           </p>
           {!filtered && p && (
             <ul className="mx-auto mt-4 max-w-sm space-y-2 text-left text-sm">
@@ -158,6 +187,9 @@ export default function Feed() {
           )}
         </div>
       ) : null}
+      {toast && (
+        <div role="status" className="fixed inset-x-4 bottom-20 z-40 mx-auto max-w-sm rounded-xl bg-foreground px-4 py-3 text-center text-sm text-background shadow-lg sm:bottom-6">{toast}</div>
+      )}
     </div>
   );
 }

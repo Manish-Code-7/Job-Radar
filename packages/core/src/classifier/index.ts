@@ -17,7 +17,7 @@ import {
 
 export * from "./rules";
 
-export const CLASSIFIER_VERSION = "rules-1";
+export const CLASSIFIER_VERSION = "rules-2"; // rules-2: hardware/embedded track; non-software engineering → other
 
 export interface ClassifiedJob {
   normalizedTitle: string;

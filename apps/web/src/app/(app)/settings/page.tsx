@@ -24,6 +24,8 @@ export default function Settings() {
   };
   const saveResume = useMutation(trpc.me.saveResumeData.mutationOptions({ onSuccess: async () => { setDraft(null); await done("Profile saved. Updating your matches.")(); } }));
   const savePrefs = useMutation(trpc.me.savePreferences.mutationOptions({ onSuccess: done("Preferences saved. Updating your matches.") }));
+  const hidden = useQuery(trpc.me.hiddenCompanies.queryOptions());
+  const unhide = useMutation(trpc.me.unhideCompany.mutationOptions({ onSuccess: () => qc.invalidateQueries({ queryKey: trpc.me.hiddenCompanies.queryKey() }) }));
   const withdraw = useMutation(trpc.me.withdrawConsent.mutationOptions({ onSuccess: () => window.location.assign("/onboarding") }));
   const del = useMutation(trpc.me.deleteAccount.mutationOptions({ onSuccess: async () => { await authClient.signOut().catch(() => {}); window.location.assign("/?deleted=1"); } }));
 
@@ -82,6 +84,22 @@ export default function Settings() {
               submitLabel="Save preferences"
               onSave={(v) => savePrefs.mutate({ ...v, cities: v.cities as never, tracks: v.tracks as never, avoidKinds: v.avoidKinds as never })}
             />
+          </Card>
+          <Card className="mt-4">
+            <h3 className="font-medium">Hidden companies</h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">Companies you chose &ldquo;Hide all jobs&rdquo; for. Their jobs never appear in your matches.</p>
+            {hidden.data?.length ? (
+              <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Hidden companies">
+                {hidden.data.map((c) => (
+                  <li key={c.id} className="inline-flex items-center gap-1 rounded-full border bg-background py-0.5 pl-3 pr-0.5 text-sm">
+                    {c.name}
+                    <button type="button" disabled={unhide.isPending} onClick={() => unhide.mutate({ companyId: c.id })} className="h-8 cursor-pointer rounded-full px-2.5 text-[13px] text-primary hover:bg-primary-soft">Show again</button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-muted-foreground">None yet. Use &ldquo;Not for me&rdquo; on a job card to hide a company.</p>
+            )}
           </Card>
         </section>
 

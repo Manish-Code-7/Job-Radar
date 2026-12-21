@@ -1,0 +1,1 @@
+ALTER TYPE "public"."track" ADD VALUE 'hardware' BEFORE 'other';

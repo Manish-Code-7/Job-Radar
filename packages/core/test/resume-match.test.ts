@@ -137,3 +137,23 @@ B.Tech CSE 2026`;
     expect(r.projects[0]!.skills).toEqual(expect.arrayContaining(["Python", "NLP", "Machine Learning"]));
   });
 });
+
+import { scoreMatch as score2, trackFromTitle as trackOf } from "../src";
+describe("matching quality", () => {
+  const base = { cities: ["Bengaluru"], workplace: "onsite", remoteIndia: false, track: "software" as const, minYears: 0, salaryMaxLpa: null, companyKind: "product" as const, firstSeenAt: new Date(), postedAt: null, embedding: null };
+  const prof = { skills: ["ReactJS", "Spring"], experienceMonths: 0, cities: ["Bengaluru"], remoteOk: false, tracks: ["software" as const], avoidKinds: [], embedding: null };
+  it("matches spelling variants and gives partial credit for related skills", () => {
+    const r = score2(prof, { ...base, title: "SDE", skills: ["React.js", "Spring Boot", "Kafka"] });
+    expect(r.reasons[0]).toContain("React.js");
+    expect(r.reasons.join(" ")).toContain("Close to what you know: Spring Boot");
+    expect(r.gaps).toEqual(["Kafka"]);
+  });
+  it("chip design and non-software engineering are not software", () => {
+    expect(trackOf("Power Architecture Engineer")).toBe("hardware");
+    expect(trackOf("ASIC Verification Engineer")).toBe("hardware");
+    expect(trackOf("Memory Subsystem Firmware Engineer")).toBe("hardware");
+    expect(trackOf("Mechanical Design Engineer")).toBe("other");
+    expect(trackOf("Software Engineer, Backend")).toBe("software");
+    expect(trackOf("Machine Learning Engineer")).toBe("ai_ml");
+  });
+});

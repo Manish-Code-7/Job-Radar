@@ -221,10 +221,14 @@ export function parseSalary(text: string): SalaryResult {
 
 /* -------------------------------- Track -------------------------------- */
 const TRACK_RULES: [Track, RegExp, RegExp?][] = [
+  // Chip design, embedded and firmware first: their titles also say "engineer"/"architecture" and used to land in software.
+  ["hardware", /\b(asic|vlsi|rtl|soc|fpga|silicon|analog|mixed[- ]signal|pcb|physical design|dft|post[- ]silicon|pre[- ]silicon|design verification|verification engineer|power architecture|circuit|layout engineer|cad engineer|eda|firmware|embedded|hardware|board design|signal integrity|semiconductor|verilog|systemverilog|uvm|memory subsystem|chip)\b/i],
   ["ai_ml", /\b(machine learning|deep learning|data scien\w*|computer vision|nlp|natural language|llm|gen ?ai|generative ai|artificial intelligence|mlops|applied scientist|research scientist)\b/i, /\b(AI|ML)\b/],
   ["devops", /\b(devops|dev ops|site reliability|sre|platform engineer\w*|infrastructure|infra|cloud engineer|cloud ops|devsecops|kubernetes|release engineer)\b/i],
   ["data", /\b(data engineer\w*|data analyst|analytics engineer|business intelligence|bi developer|etl|big data|data platform|data analytics)\b/i],
   ["qa", /\b(qa|quality assurance|quality engineer|test(ing)? engineer|sdet|automation test\w*|tester)\b/i],
+  // Engineering roles that aren't software, so the generic "engineer" rule below doesn't catch them.
+  ["other", /\b(mechanical|civil|electrical engineer|chemical|process engineer|manufacturing|production engineer|field service|service engineer|sales engineer|pre[- ]?sales|presales|maintenance|hvac|piping|structural|quality control|qc engineer|supply chain|procurement|aerospace|avionics|automotive engineer|validation engineer|test technician)\b/i],
   ["software", /\b(software|developer|sde|swe|engineer|programmer|frontend|front-end|backend|back-end|full[- ]?stack|mobile|android|ios|web|application)\b/i],
 ];
 

@@ -1,5 +1,5 @@
 import { COMPANY_KINDS, displayBadge, TRACKS } from "@job-radar/core";
-import { and, companies, consentRecords, deletionRequests, desc, eq, gt, isNull, jobs, matches, profiles, sql } from "@job-radar/db";
+import { and, companies, consentRecords, deletionRequests, desc, eq, gt, gte, inArray, isNull, jobs, matches, profiles, sql } from "@job-radar/db";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { enqueue } from "@/lib/boss";
@@ -57,7 +57,7 @@ export const meRouter = router({
       z.object({
         cities: z.array(z.enum(CITIES)).max(15),
         remoteOk: z.boolean(),
-        tracks: z.array(z.enum(TRACKS)).max(6),
+        tracks: z.array(z.enum(TRACKS)).max(7),
         minPayLpa: z.number().min(0).max(100).nullable(),
         avoidKinds: z.array(z.enum(COMPANY_KINDS)).max(6),
         finishOnboarding: z.boolean().optional(),
@@ -80,6 +80,8 @@ export const meRouter = router({
         city: z.string().max(40).optional(),
         remoteOnly: z.boolean().optional(),
         sort: z.enum(["best", "newest"]).default("best"),
+        minStrength: z.enum(["all", "good", "strong"]).default("all"),
+        q: z.string().trim().max(60).optional(),
         limit: z.number().int().min(1).max(100).default(30),
       }),
     )
@@ -88,6 +90,7 @@ export const meRouter = router({
       const rows = await ctx.db
         .select({
           jobId: jobs.id,
+          companyId: companies.id,
           title: jobs.title,
           company: companies.name,
           companyKind: companies.kind,
@@ -122,15 +125,29 @@ export const meRouter = router({
             input.track ? eq(jobs.track, input.track) : undefined,
             input.city ? sql`${input.city} = any(${jobs.cities})` : undefined,
             input.remoteOnly ? sql`(${jobs.remoteIndia} or ${jobs.workplace} = 'remote')` : undefined,
+            p.hiddenCompanies.length ? sql`not (${companies.id}::text = any(${p.hiddenCompanies}))` : undefined,
+            input.minStrength === "strong" ? gte(matches.score, 75) : input.minStrength === "good" ? gte(matches.score, 55) : undefined,
+            input.q ? sql`(${jobs.title} ilike ${"%" + input.q.replace(/[%_]/g, "") + "%"} or ${companies.name} ilike ${"%" + input.q.replace(/[%_]/g, "") + "%"})` : undefined,
           ),
         )
         .orderBy(input.sort === "newest" ? desc(jobs.firstSeenAt) : desc(matches.score))
         .limit(Math.min(300, input.limit * 6)); // over-fetch, then spread companies out below
       const mine = new Set(p.skills.map((s) => s.toLowerCase()));
+      // Same role posted several times (separate requisitions, or the same job in several cities):
+      // show one card with every opening instead of near-identical duplicates.
+      const groupKey = (r: (typeof rows)[number]) => `${r.companyId}|${r.title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()}`;
+      const groups = new Map<string, { best: (typeof rows)[number]; openings: { jobId: string; cities: string[] }[] }>();
+      for (const r of rows) {
+        const k = groupKey(r);
+        const g = groups.get(k);
+        if (!g) groups.set(k, { best: r, openings: [{ jobId: r.jobId, cities: r.cities }] });
+        else g.openings.push({ jobId: r.jobId, cities: r.cities });
+      }
+      const deduped = [...groups.values()].map((g) => ({ ...g.best, openings: g.openings }));
       // Company variety: each further job from the same company ranks a little lower, so the top of the
       // feed mixes employers instead of showing one big company's whole board. Displayed scores are unchanged.
       const seen = new Map<string, number>();
-      const ranked = rows
+      const ranked = deduped
         .map((r, i) => {
           const k = seen.get(r.company) ?? 0;
           seen.set(r.company, k + 1);
@@ -148,8 +165,27 @@ export const meRouter = router({
       };
     }),
 
-  dismiss: userProcedure.input(z.object({ jobId: z.string().uuid() })).mutation(async ({ ctx, input }) => {
-    await ctx.db.update(matches).set({ dismissedAt: new Date() }).where(and(eq(matches.userId, ctx.session.user.id), eq(matches.jobId, input.jobId)));
+  /** "Not for me". Dismisses every opening on the card; "company" also hides that company from now on. */
+  dismiss: userProcedure
+    .input(z.object({ jobIds: z.array(z.string().uuid()).min(1).max(50), reason: z.enum(["field", "seniority", "location", "company", "other"]).optional(), companyId: z.string().uuid().optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const uid = ctx.session.user.id;
+      await ctx.db.update(matches).set({ dismissedAt: new Date(), dismissReason: input.reason ?? null }).where(and(eq(matches.userId, uid), inArray(matches.jobId, input.jobIds)));
+      if (input.reason === "company" && input.companyId) {
+        await ctx.db.update(profiles).set({ hiddenCompanies: sql`array(select distinct unnest(${profiles.hiddenCompanies} || array[${input.companyId}]::text[]))` }).where(eq(profiles.userId, uid));
+      }
+      return { ok: true };
+    }),
+
+  /** Companies the user hid, for Settings → "Hidden companies". */
+  hiddenCompanies: userProcedure.query(async ({ ctx }) => {
+    const p = await ensureProfile(ctx.session.user);
+    if (!p.hiddenCompanies.length) return [];
+    return ctx.db.select({ id: companies.id, name: companies.name }).from(companies).where(inArray(companies.id, p.hiddenCompanies)).orderBy(companies.name);
+  }),
+
+  unhideCompany: userProcedure.input(z.object({ companyId: z.string().uuid() })).mutation(async ({ ctx, input }) => {
+    await ctx.db.update(profiles).set({ hiddenCompanies: sql`array_remove(${profiles.hiddenCompanies}, ${input.companyId})` }).where(eq(profiles.userId, ctx.session.user.id));
     return { ok: true };
   }),
 
