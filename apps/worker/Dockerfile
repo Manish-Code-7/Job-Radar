@@ -12,5 +12,6 @@ COPY packages ./packages
 COPY apps/worker ./apps/worker
 # Cache the local embedding model in the image layer's home so first start is fast.
 ENV HF_HOME=/app/.cache/hf
+RUN mkdir -p /app/.cache/hf && chown -R pwuser /app/.cache
 USER pwuser
 CMD ["pnpm", "--filter", "@job-radar/worker", "start"]

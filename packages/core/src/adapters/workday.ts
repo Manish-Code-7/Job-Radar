@@ -66,7 +66,8 @@ function wdHeaders(s: WorkdaySite): Record<string, string> {
   };
 }
 
-export function workdayJobId(externalPath: string, bullet?: string): string {
+export function workdayJobId(externalPath: string | undefined, bullet?: string): string {
+  if (!externalPath) return bullet ?? "";
   return externalPath.match(/_([A-Za-z0-9-]+)(?:-\d+)?$/)?.[1] ?? bullet ?? externalPath;
 }
 
@@ -213,6 +214,7 @@ export const workday: Adapter = {
     let budget = ctx.maxDetailFetches ?? 30;
     const jobs: RawJob[] = [];
     for (const p of byPath.values()) {
+      if (!p.externalPath || !p.title) continue; // malformed row (seen on Philips) — skip it, keep the rest
       const base = mapList(s, p);
       // List rows often say only "3 Locations"; the India facet already guarantees India.
       if (indiaFiltered && !/india/i.test(base.locations.join(" "))) base.locations.push("India");

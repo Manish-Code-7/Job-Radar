@@ -61,7 +61,7 @@ export class GeminiJobAi implements JobEnricher, AiExtractor {
     } catch (e) {
       const msg = (e as Error).message;
       // Gateway without prepaid credits → switch to the Gemini free tier (if configured) for this process.
-      if (this.provider === "ai_gateway" && /paid_plan_required|not enabled on this account|insufficient.*credit/i.test(msg) && env.GEMINI_API_KEY) {
+      if (this.provider === "ai_gateway" && /paid_plan_required|not enabled on this account|insufficient.*credit|credits required|add credits/i.test(msg) && env.GEMINI_API_KEY) {
         warn("AI Gateway has no credits; falling back to Gemini free tier", { model: env.GEMINI_MODEL });
         this.provider = "gemini";
         this.model = env.GEMINI_MODEL;

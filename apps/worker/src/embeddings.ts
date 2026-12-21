@@ -8,6 +8,11 @@ let extractor: Promise<Extractor | null> | null = null;
 export async function embed(texts: string[]): Promise<number[][] | null> {
   if (env.EMBEDDINGS === "off" || !texts.length) return null;
   extractor ??= import("@huggingface/transformers")
+    .then((m) => {
+      // Default cache is inside node_modules, which the non-root container user cannot write.
+      m.env.cacheDir = process.env.HF_HOME ?? "/tmp/hf-cache";
+      return m;
+    })
     .then((m) => m.pipeline("feature-extraction", env.EMBEDDING_MODEL, { dtype: "q8" }) as unknown as Promise<Extractor>)
     .catch((e) => {
       warn("embeddings unavailable", { err: (e as Error).message });

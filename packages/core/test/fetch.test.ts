@@ -113,3 +113,12 @@ describe("politeness", () => {
     expect(parseRetryAfter("Wed, 21 Oct 2015 07:28:10 GMT", Date.parse("Wed, 21 Oct 2015 07:28:00 GMT"))).toBe(10_000);
   });
 });
+
+import { workdayJobId } from "../src/adapters/workday";
+describe("workday job ids", () => {
+  it("does not crash on rows without externalPath", () => {
+    expect(workdayJobId(undefined, "R123")).toBe("R123");
+    expect(workdayJobId(undefined)).toBe("");
+    expect(workdayJobId("/job/Bangalore/Engineer_R-55123")).toBe("R-55123");
+  });
+});
