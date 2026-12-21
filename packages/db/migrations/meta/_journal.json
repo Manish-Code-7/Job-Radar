@@ -43,6 +43,13 @@
       "when": 1797875371539,
       "tag": "0005_glorious_true_believers",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797877278898,
+      "tag": "0006_secret_komodo",
+      "breakpoints": true
     }
   ]
 }

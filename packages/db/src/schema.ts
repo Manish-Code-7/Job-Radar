@@ -307,6 +307,8 @@ export const profiles = pgTable("profiles", {
   education: text("education"),
   gradYear: integer("grad_year"),
   projects: jsonb("projects").$type<{ title: string; summary?: string; skills?: string[] }[]>().notNull().default(sql`'[]'::jsonb`),
+  /** Last time the user opened their feed (updated at most hourly). Matching skips users idle 30+ days. */
+  lastActiveAt: ts("last_active_at"),
   resumeKey: text("resume_key"), // R2 object key of the encrypted PDF
   resumeUploadedAt: ts("resume_uploaded_at"),
   parsedBy: text("parsed_by"), // "ollama" | "rules"

@@ -87,6 +87,12 @@ export const meRouter = router({
     )
     .query(async ({ ctx, input }) => {
       const p = await ensureProfile(ctx.session.user);
+      // At most one write per hour: marks the user active so hourly matching keeps them fresh.
+      if (!p.lastActiveAt || Date.now() - p.lastActiveAt.getTime() > 3600_000) {
+        await ctx.db.update(profiles).set({ lastActiveAt: new Date() }).where(eq(profiles.userId, p.userId));
+        // Back after 30+ idle days: matching skipped them, so refresh now.
+        if (p.onboardedAt && (!p.matchesComputedAt || Date.now() - p.matchesComputedAt.getTime() > 6 * 3600_000)) await recompute(p.userId).catch(() => {});
+      }
       const rows = await ctx.db
         .select({
           jobId: jobs.id,

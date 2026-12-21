@@ -1,0 +1,23 @@
+# Checks the live site every 15 minutes. A failed scheduled run makes GitHub email the repo owner,
+# so outages (site down, worker stopped, Neon quota, crawls stalled) are noticed without anyone looking.
+name: uptime
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Site and worker health
+        run: |
+          set -u
+          SITE="https://jobradar-in.duckdns.org"
+          home=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$SITE/" || echo 000)
+          health=$(curl -s --max-time 20 "$SITE/api/health" || echo '{"ok":false,"problems":["health endpoint unreachable"]}')
+          echo "home: $home"
+          echo "health: $health"
+          if [ "$home" != "200" ]; then echo "::error::Home page returned $home"; exit 1; fi
+          if ! echo "$health" | grep -q '"ok":true'; then echo "::error::Health problems: $health"; exit 1; fi

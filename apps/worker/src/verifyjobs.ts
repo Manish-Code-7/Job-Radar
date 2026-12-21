@@ -166,6 +166,16 @@ export async function maintenance(deps: Deps) {
     await deps.db.update(jobs).set({ status: "archived", updatedAt: now }).where(inArray(jobs.id, ids.slice(i, i + 500)));
   }
   await deps.db.delete(rawPayloads).where(lt(rawPayloads.expiresAt, now));
+  // Storage retention (Neon Free has a small storage cap):
+  // 1) verification history: keep 14 days, plus each job's latest check (closure confirmation looks back 7 days).
+  const checks = await deps.db.execute(sql`
+    delete from job_checks c where c.at < now() - interval '14 days'
+      and c.id <> (select c2.id from job_checks c2 where c2.job_id = c.job_id order by c2.at desc limit 1)`);
+  // 2) archived jobs never match again, so their embeddings are dead weight.
+  await deps.db.execute(sql`update jobs set embedding = null where status = 'archived' and embedding is not null`);
+  // 3) jobs archived 90+ days ago go entirely (their checks/matches cascade).
+  const old = await deps.db.execute(sql`delete from jobs where status = 'archived' and updated_at < now() - interval '90 days'`);
+  info("retention", { checksDeleted: (checks as { rowCount?: number }).rowCount ?? 0, jobsDeleted: (old as { rowCount?: number }).rowCount ?? 0 });
   // Account deletions: our rows were removed at request time; purge the Neon Auth identity here (≤ 7 days).
   const pending = await deps.db.select().from(deletionRequests).where(isNull(deletionRequests.completedAt));
   for (const d of pending) {

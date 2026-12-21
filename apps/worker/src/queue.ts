@@ -6,6 +6,7 @@ import type { Deps } from "./deps";
 import { detectCompany } from "./detect";
 import { env } from "./env";
 import { info, warn } from "./log";
+import { beat, initHealth } from "./health";
 import { recomputeAll, recomputeProfile } from "./matching";
 import { handleUserReport, maintenance, runAudit, verifyCompanyJobs, verifyOne } from "./verifyjobs";
 
@@ -39,6 +40,9 @@ export async function startQueue(deps: Deps) {
   boss.on("error", (e) => warn("pg-boss error", { err: e.message }));
   await boss.start();
   for (const q of Object.values(Q)) await boss.createQueue(q).catch(() => {});
+  await initHealth(boss);
+  await beat(boss, "worker", true);
+  setInterval(() => void beat(boss, "worker", true), 5 * 60_000).unref();
 
   // Hourly: enqueue companies whose crawl hour is now (spreads Workday tenants across the day).
   await boss.schedule(Q.schedule, "5 * * * *", {}, { tz: TZ });
@@ -57,10 +61,19 @@ export async function startQueue(deps: Deps) {
           eq(companies.crawlHour, h),
           or(isNull(companies.lastCrawledAt), lt(companies.lastCrawledAt, sql`now() - interval '20 hours'`)),
         ),
-      );
+      )
+      .catch(async (e: Error) => {
+        await beat(boss, "neon", false, e.message);
+        throw e;
+      });
+    await beat(boss, "neon", true);
     for (const c of due) await boss.send(Q.crawl, { companyId: c.id }, { singletonKey: `crawl:${c.id}`, retryLimit: 1 });
     // Jobs stuck pending/unknown get another look.
     info("scheduled crawls", { hour: h, count: due.length });
+  });
+  // Record whether Neon answered this hour (the scheduler above is the hourly Neon query).
+  boss.on("error", (e) => {
+    if (/quota|53000|ECONNREFUSED|terminat|timeout/i.test(e.message)) void beat(boss, "neon", false, e.message);
   });
 
   // Crawls: 2 API-tier in parallel is fine (each domain is still serialised by the polite fetcher).
@@ -70,6 +83,7 @@ export async function startQueue(deps: Deps) {
       if (!c) return;
       const r = await crawlCompany(deps, c);
       if (r.status === "ok") {
+        await beat(boss, "crawl", true, c.name);
         await boss.send(Q.verifyCompany, { companyId: c.id }, { singletonKey: `verify:${c.id}` });
         // New jobs reach users within ~10 minutes (one batch for many crawls).
         if (r.report?.newJobs.length) await boss.send(Q.matchAll, {}, { singletonKey: "match:all", singletonSeconds: 600 } as never);
