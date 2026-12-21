@@ -38,6 +38,22 @@ services:
     restart: "no"
     command: ["pnpm", "--filter", "@job-radar/db", "migrate"] # uses DATABASE_URL_UNPOOLED from .env
 
+  # Job queue (pg-boss) lives here, not on Neon: pg-boss polls every second, which would keep the
+  # Neon compute awake 24/7 and burn the Free plan's monthly compute hours. Queue rows are short-lived.
+  queuedb:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: queue
+      POSTGRES_PASSWORD: ${QUEUE_DB_PASSWORD:-queue}
+      POSTGRES_DB: queue
+    volumes: [queuedata:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U queue"]
+      interval: 5s
+      retries: 20
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=30"]
+
   worker:
     <<: *env
     build:
@@ -48,10 +64,12 @@ services:
     environment:
       OLLAMA_URL: http://ollama:11434
       WORKER_NAME: oracle
+      QUEUE_DATABASE_URL: postgres://queue:${QUEUE_DB_PASSWORD:-queue}@queuedb:5432/queue
     command: ["pnpm", "--filter", "@job-radar/worker", "start"]
     shm_size: 1gb # Chromium needs shared memory
     depends_on:
       migrate: { condition: service_completed_successfully }
+      queuedb: { condition: service_healthy }
 
   web:
     <<: *env
@@ -61,8 +79,11 @@ services:
       platforms: ["${PLATFORM:-linux/arm64}"]
     platform: ${PLATFORM:-linux/arm64}
     ports: ["127.0.0.1:3000:3000"]
+    environment:
+      QUEUE_DATABASE_URL: postgres://queue:${QUEUE_DB_PASSWORD:-queue}@queuedb:5432/queue
     depends_on:
       migrate: { condition: service_completed_successfully }
+      queuedb: { condition: service_healthy }
 
   ollama:
     image: ollama/ollama:0.5.4
@@ -125,6 +146,7 @@ services:
 
 volumes:
   pgdata:
+  queuedata:
   ollama:
   caddy_data:
   caddy_config:

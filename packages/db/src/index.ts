@@ -13,6 +13,6 @@ export type Db = NodePgDatabase<typeof schema>;
 
 export function createDb(url = process.env.DATABASE_URL, max = 10): { db: Db; pool: pg.Pool } {
   if (!url) throw new Error("DATABASE_URL is not set");
-  const pool = new pg.Pool({ connectionString: url, max });
+  const pool = new pg.Pool({ connectionString: url, max, idleTimeoutMillis: 10_000 }); // close idle connections fast so Neon can scale to zero
   return { db: drizzle(pool, { schema }), pool };
 }

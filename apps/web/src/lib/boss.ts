@@ -7,7 +7,7 @@ const g = globalThis as unknown as { __boss?: Promise<PgBoss> };
 export function boss(): Promise<PgBoss> {
   g.__boss ??= (async () => {
     // Direct connection: pg-boss relies on session-level behaviour that the Neon pooler (PgBouncer) does not keep.
-    const b = new PgBoss({ connectionString: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL!, schema: "pgboss", supervise: false, schedule: false, migrate: false, max: 2 });
+    const b = new PgBoss({ connectionString: process.env.QUEUE_DATABASE_URL ?? process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL!, schema: "pgboss", supervise: false, schedule: false, migrate: false, max: 2 });
     b.on("error", (e) => console.error("pg-boss", e.message));
     await b.start();
     return b;
