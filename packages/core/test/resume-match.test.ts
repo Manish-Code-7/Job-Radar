@@ -145,13 +145,14 @@ describe("matching quality", () => {
   it("matches spelling variants and gives partial credit for related skills", () => {
     const r = score2(prof, { ...base, title: "SDE", skills: ["React.js", "Spring Boot", "Kafka"] });
     expect(r.reasons[0]).toContain("React.js");
-    expect(r.reasons.join(" ")).toContain("Close to what you know: Spring Boot");
+    expect(r.reasons.join(" ")).toContain("Related to your skills: Spring Boot");
     expect(r.gaps).toEqual(["Kafka"]);
   });
   it("chip design and non-software engineering are not software", () => {
     expect(trackOf("Power Architecture Engineer")).toBe("hardware");
     expect(trackOf("ASIC Verification Engineer")).toBe("hardware");
     expect(trackOf("Memory Subsystem Firmware Engineer")).toBe("hardware");
+    expect(trackOf("Software Verification Engineer")).toBe("software");
     expect(trackOf("Mechanical Design Engineer")).toBe("other");
     expect(trackOf("Software Engineer, Backend")).toBe("software");
     expect(trackOf("Machine Learning Engineer")).toBe("ai_ml");

@@ -1,5 +1,5 @@
 "use client";
-import { AlertCircle, BadgeCheck, Briefcase, Check, ChevronDown, Clock, Copy, ExternalLink, Flag, IndianRupee, Layers, MapPin, X } from "lucide-react";
+import { AlertCircle, ArrowUpRight, Check, ChevronDown, Clock, Flag, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Monogram } from "./logo";
@@ -32,168 +32,188 @@ export interface FeedJob {
 
 const TRACK_LABEL: Record<string, string> = { software: "Software", ai_ml: "AI / ML", devops: "DevOps / SRE", data: "Data", qa: "QA", hardware: "Embedded & VLSI", other: "Other" };
 
-function where(j: FeedJob) {
-  if (j.remoteIndia || j.workplace === "remote") return j.cities.length ? `Remote · ${j.cities.join(", ")}` : "Remote (India)";
-  return `${j.cities.join(", ") || "India"}${j.workplace === "hybrid" ? " · Hybrid" : ""}`;
+function place(j: FeedJob) {
+  if (j.remoteIndia || j.workplace === "remote") return j.cities.length ? `Remote or ${j.cities[0]}` : "Remote";
+  const c = j.cities.length > 2 ? `${j.cities.slice(0, 2).join(", ")} +${j.cities.length - 2}` : j.cities.join(", ") || "India";
+  return j.workplace === "hybrid" ? `${c} · Hybrid` : c;
 }
-function exp(j: FeedJob) {
-  if (j.minYears == null) return "Experience not stated";
-  if (j.minYears === 0 && (j.maxYears ?? 0) <= 1) return "Freshers welcome";
-  return j.maxYears != null ? `${j.minYears}–${j.maxYears} yrs` : `${j.minYears}+ yrs`;
+function experience(j: FeedJob): { text: string; tone: "good" | "warn" | "plain" } {
+  if (j.minYears == null) return { text: "Experience not stated", tone: "plain" };
+  if (j.minYears === 0) return { text: "Freshers welcome", tone: "good" };
+  return { text: j.maxYears != null ? `${j.minYears}–${j.maxYears} yrs` : `${j.minYears}+ yrs`, tone: "plain" };
 }
 function strength(score: number) {
-  if (score >= 75) return { label: "Strong match", cls: "bg-ok-soft text-ok" };
-  if (score >= 55) return { label: "Good match", cls: "bg-primary-soft text-primary" };
-  return { label: "Worth a look", cls: "bg-muted text-muted-foreground" };
+  if (score >= 75) return { label: "Strong", ring: "text-ok", soft: "bg-ok-soft" };
+  if (score >= 55) return { label: "Good", ring: "text-primary", soft: "bg-primary-soft" };
+  return { label: "Fair", ring: "text-muted-foreground", soft: "bg-muted" };
 }
 const isNew = (d?: string | Date) => !!d && Date.now() - new Date(d).getTime() < 48 * 3600_000;
 
 const REASONS: { id: DismissReason; label: (company: string) => string }[] = [
   { id: "field", label: () => "Not my field" },
-  { id: "seniority", label: () => "Too senior for me" },
+  { id: "seniority", label: () => "Too senior" },
   { id: "location", label: () => "Wrong location" },
-  { id: "company", label: (c) => `Hide all ${c} jobs` },
-  { id: "other", label: () => "Something else" },
+  { id: "company", label: (c) => `Hide ${c}` },
+  { id: "other", label: () => "Other" },
 ];
+
+/** Score as a small ring: reads at a glance, takes one line of height. */
+function ScoreRing({ score }: { score: number }) {
+  const s = strength(score);
+  const r = 17;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="flex shrink-0 flex-col items-center" title={`${s.label} match, ${score} of 100`}>
+      <svg viewBox="0 0 40 40" className={cn("size-11 -rotate-90", s.ring)} aria-hidden="true">
+        <circle cx="20" cy="20" r={r} fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="3.5" />
+        <circle cx="20" cy="20" r={r} fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeDasharray={`${(score / 100) * c} ${c}`} />
+        <text x="20" y="20" transform="rotate(90 20 20)" textAnchor="middle" dominantBaseline="central" className="fill-foreground text-[11px] font-semibold tabular-nums">{score}</text>
+      </svg>
+      <span className={cn("mt-0.5 text-[11px] font-medium", s.ring)}>{s.label}</span>
+      <span className="sr-only">{s.label} match, {score} out of 100</span>
+    </div>
+  );
+}
 
 export function JobCard({ job, onDismiss }: { job: FeedJob; onDismiss: (jobIds: string[], reason: DismissReason, companyId: string) => void }) {
   const [reported, setReported] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [showOpenings, setShowOpenings] = useState(false);
+  const [open, setOpen] = useState(false);
   const many = job.openings.length > 1;
   const mine = new Set(job.matchedSkills.map((s) => s.toLowerCase()));
-  const s = strength(job.score);
-  const skills = [...job.skills].sort((a, b) => Number(mine.has(b.toLowerCase())) - Number(mine.has(a.toLowerCase()))).slice(0, 10);
+  const uniqueSkills = [...new Map(job.skills.map((s) => [s.toLowerCase(), s])).values()];
+  const matched = uniqueSkills.filter((s) => mine.has(s.toLowerCase()));
+  const exp = experience(job);
+  const stretch = job.reasons.find((r) => /stretch/i.test(r));
   const aiSummary = job.summary && job.classifierVersion?.includes("+ai");
+  const detailsId = `d-${job.jobId}`;
+
   return (
-    <article className="group rounded-xl border bg-card p-4 transition-colors hover:border-primary/40 sm:p-5" aria-labelledby={`t-${job.jobId}`}>
-      <div className="flex items-start gap-3">
-        <Monogram name={job.company} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 id={`t-${job.jobId}`} className="text-[16px] font-semibold leading-snug text-balance">{job.title}</h3>
-            {isNew(job.firstSeenAt) && <span className="rounded bg-primary px-1.5 py-px text-[11px] font-semibold uppercase tracking-wide text-primary-foreground">New</span>}
+    <article className="rounded-xl border bg-card transition-colors hover:border-primary/40" aria-labelledby={`t-${job.jobId}`}>
+      <div className="p-4 sm:p-5">
+        <div className="flex items-start gap-3">
+          <Monogram name={job.company} className="size-10 text-sm" />
+          <div className="min-w-0 flex-1">
+            <h3 id={`t-${job.jobId}`} className="text-[15.5px] font-semibold leading-snug text-pretty">
+              {job.title}
+              {isNew(job.firstSeenAt) && <span className="ml-2 inline-block translate-y-[-1px] rounded bg-primary px-1.5 py-px align-middle text-[10px] font-semibold uppercase tracking-wide text-primary-foreground">New</span>}
+            </h3>
+            <p className="mt-0.5 truncate text-sm text-muted-foreground">
+              <span className="font-medium text-foreground/80">{job.company}</span> · {place(job)}
+            </p>
           </div>
-          <p className="mt-0.5 text-sm text-muted-foreground">{job.company}</p>
+          <ScoreRing score={job.score} />
         </div>
-        <div className={cn("hidden shrink-0 flex-col items-end rounded-lg px-2.5 py-1.5 text-right sm:flex", s.cls)}>
-          <span className="text-lg font-semibold leading-none tabular-nums">{job.score}</span>
-          <span className="mt-1 text-[11px] font-medium">{s.label}</span>
-        </div>
+
+        <ul className="mt-3 flex flex-wrap items-center gap-1.5 text-xs" aria-label="Job facts">
+          <li className={cn("rounded-md px-2 py-1 font-medium", exp.tone === "good" ? "bg-ok-soft text-ok" : stretch ? "bg-warn-soft text-warn" : "bg-muted text-muted-foreground")}>
+            {stretch && <AlertCircle className="mr-1 inline size-3 align-[-2px]" aria-hidden="true" />}
+            {exp.text}
+          </li>
+          <li className="rounded-md bg-muted px-2 py-1 text-muted-foreground">{TRACK_LABEL[job.track] ?? job.track}</li>
+          {job.salaryText && <li className="rounded-md bg-muted px-2 py-1 text-muted-foreground">{job.salaryText}</li>}
+          {job.badge.badge === "rechecking" && (
+            <li className="inline-flex items-center gap-1 rounded-md bg-warn-soft px-2 py-1 font-medium text-warn"><Clock className="size-3" aria-hidden="true" />Rechecking link</li>
+          )}
+        </ul>
+
+        <p className="mt-3 text-sm">
+          {matched.length ? (
+            <>
+              <span className="font-medium">Matches {matched.length} of {uniqueSkills.length} skills</span>
+              <span className="text-muted-foreground">: {matched.slice(0, 4).join(", ")}{matched.length > 4 ? ` +${matched.length - 4}` : ""}</span>
+            </>
+          ) : uniqueSkills.length ? (
+            <span className="text-muted-foreground">None of your listed skills, but similar to your projects</span>
+          ) : (
+            <span className="text-muted-foreground">Skills not listed. Matched on your profile</span>
+          )}
+        </p>
       </div>
 
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-muted-foreground" aria-label="Job details">
-        <li className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" aria-hidden="true" />{where(job)}</li>
-        <li className="inline-flex items-center gap-1.5"><Briefcase className="size-3.5" aria-hidden="true" />{exp(job)}</li>
-        <li className="inline-flex items-center gap-1.5"><Layers className="size-3.5" aria-hidden="true" />{TRACK_LABEL[job.track] ?? job.track}</li>
-        {job.salaryText && <li className="inline-flex items-center gap-1.5"><IndianRupee className="size-3.5" aria-hidden="true" />{job.salaryText}</li>}
-      </ul>
-
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className={cn("inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium sm:hidden", s.cls)}>{s.label} · {job.score}</span>
-        {many && (
-          <button type="button" onClick={() => setShowOpenings((v) => !v)} aria-expanded={showOpenings} className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs font-medium text-foreground hover:bg-muted/70">
-            <Copy className="size-3.5" aria-hidden="true" />{job.openings.length} openings
-            <ChevronDown className={cn("size-3.5 transition-transform", showOpenings && "rotate-180")} aria-hidden="true" />
+      {open && (
+        <div id={detailsId} className="space-y-3 border-t bg-background/60 px-4 py-3.5 text-sm sm:px-5">
+          {job.reasons.length > 0 && (
+            <ul className="space-y-1.5" aria-label="Why this fits you">
+              {job.reasons.map((r) => (
+                <li key={r} className="flex items-start gap-2">
+                  {/stretch/i.test(r) ? <AlertCircle className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden="true" /> : <Check className={cn("mt-0.5 size-4 shrink-0", /not stated/i.test(r) ? "text-muted-foreground" : "text-ok")} aria-hidden="true" />}
+                  <span className={/not stated/i.test(r) ? "text-muted-foreground" : undefined}>{r}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {job.gaps.length > 0 && (
+            <p><span className="font-medium">Worth learning for this role:</span> <span className="text-muted-foreground">{job.gaps.join(", ")}</span></p>
+          )}
+          {aiSummary && <p className="leading-relaxed text-muted-foreground">{job.summary}</p>}
+          {many && (
+            <div>
+              <p className="font-medium">{job.openings.length} openings for this role</p>
+              <ul className="mt-1 divide-y rounded-lg border bg-card">
+                {job.openings.map((o, i) => (
+                  <li key={o.jobId}>
+                    <a href={`/api/jobs/${o.jobId}/go`} target="_blank" rel="noopener" className="flex min-h-11 items-center justify-between gap-3 px-3 hover:bg-muted">
+                      <span>{o.cities.join(", ") || "India"} <span className="text-muted-foreground">· opening {i + 1}</span></span>
+                      <ArrowUpRight className="size-4 text-muted-foreground" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {job.badge.badge === "verified" && (
+            <p className="text-[13px] text-muted-foreground">Link checked {job.badge.hoursAgo === 0 ? "within the hour" : `${job.badge.hoursAgo}h ago`} on {job.company}&apos;s own careers site.</p>
+          )}
+          <button
+            type="button"
+            disabled={reported}
+            onClick={async () => {
+              setReported(true);
+              await fetch(`/api/jobs/${job.jobId}/report`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => {});
+            }}
+            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 text-[13px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:cursor-default disabled:no-underline"
+          >
+            <Flag className="size-3.5" aria-hidden="true" />
+            {reported ? "Thanks, we're rechecking this link" : "Link not working? Tell us"}
           </button>
-        )}
-        {job.badge.badge === "verified" ? (
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-ok-soft px-2 py-1 text-xs font-medium text-ok">
-            <BadgeCheck className="size-3.5" aria-hidden="true" />Verified open · {job.badge.hoursAgo === 0 ? "checked just now" : `checked ${job.badge.hoursAgo}h ago`}
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-warn-soft px-2 py-1 text-xs font-medium text-warn"><Clock className="size-3.5" aria-hidden="true" />Rechecking link</span>
-        )}
-      </div>
-
-      {many && showOpenings && (
-        <div className="mt-3 rounded-lg border bg-background p-2">
-          <p className="px-1.5 pb-1.5 text-[13px] text-muted-foreground">{job.company} posted this role {job.openings.length} times. Apply to the one in your city:</p>
-          <ul className="divide-y">
-            {job.openings.map((o, i) => (
-              <li key={o.jobId}>
-                <a href={`/api/jobs/${o.jobId}/go`} target="_blank" rel="noopener" className="flex min-h-11 items-center justify-between gap-3 rounded-md px-1.5 text-sm hover:bg-muted">
-                  <span><span className="text-muted-foreground tabular-nums">#{i + 1}</span> · {o.cities.join(", ") || "India"}</span>
-                  <ExternalLink className="size-4 text-muted-foreground" aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
 
-      {job.reasons.length > 0 && (
-        <ul className="mt-4 space-y-1.5 text-sm" aria-label="Why this fits you">
-          {job.reasons.map((r) => {
-            const warn = /stretch/i.test(r);
-            const neutral = /not stated/i.test(r);
-            return (
-              <li key={r} className="flex items-start gap-2">
-                {warn ? <AlertCircle className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden="true" /> : <Check className={cn("mt-0.5 size-4 shrink-0", neutral ? "text-muted-foreground" : "text-ok")} aria-hidden="true" />}
-                <span className={neutral ? "text-muted-foreground" : undefined}>{r}</span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {aiSummary && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{job.summary}</p>}
-
-      {skills.length > 0 && (
-        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Skills in this job">
-          {skills.map((sk) => {
-            const have = mine.has(sk.toLowerCase());
-            return (
-              <li key={sk} className={cn("inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs", have ? "border-transparent bg-primary-soft font-medium text-primary" : "text-muted-foreground")}>
-                {have && <Check className="size-3" aria-hidden="true" />}
-                {have && <span className="sr-only">You have </span>}
-                {sk}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {job.gaps.length > 0 && <p className="mt-2 text-[13px] text-muted-foreground">To brush up: {job.gaps.join(", ")}</p>}
-
-      <div className="mt-4 flex items-center gap-2 border-t pt-4">
-        <a href={`/api/jobs/${job.jobId}/go`} target="_blank" rel="noopener" className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:flex-none">
-          Apply on {job.company}
-          <ExternalLink className="size-4" aria-hidden="true" />
-          <span className="sr-only">(opens the company&apos;s site in a new tab)</span>
-        </a>
-        <button type="button" onClick={() => setAsking((v) => !v)} aria-expanded={asking} className="inline-flex h-11 cursor-pointer items-center rounded-lg border px-4 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
-          Not for me<span className="sr-only">: {job.title} at {job.company}</span>
-        </button>
-        <button
-          type="button"
-          disabled={reported}
-          title="Link not working?"
-          onClick={async () => {
-            setReported(true);
-            await fetch(`/api/jobs/${job.jobId}/report`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => {});
-          }}
-          className="ml-auto inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[13px] text-muted-foreground hover:text-foreground disabled:cursor-default"
-        >
-          <Flag className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">{reported ? "Thanks, rechecking" : "Link not working?"}</span>
-          <span className="sr-only sm:hidden">{reported ? "Thanks, we're rechecking it" : "Report a broken link"}</span>
-        </button>
-      </div>
       {asking && (
-        <div className="mt-3 rounded-lg border bg-background p-3" role="group" aria-label="Why is this not for you?">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">Why not? <span className="font-normal text-muted-foreground">This tunes your matches.</span></p>
-            <button type="button" onClick={() => setAsking(false)} aria-label="Cancel" className="grid size-9 cursor-pointer place-items-center rounded-md hover:bg-muted"><X className="size-4" aria-hidden="true" /></button>
+        <div className="border-t px-4 py-3 sm:px-5" role="group" aria-label="Why is this not for you?">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-medium">Why not? <span className="font-normal text-muted-foreground">Helps tune your matches.</span></p>
+            <button type="button" onClick={() => setAsking(false)} aria-label="Cancel" className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md hover:bg-muted"><X className="size-4" aria-hidden="true" /></button>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {REASONS.map((r) => (
-              <button key={r.id} type="button" onClick={() => onDismiss(job.openings.map((o) => o.jobId), r.id, job.companyId)} className="h-9 cursor-pointer rounded-full border bg-card px-3 text-sm hover:border-primary hover:text-primary">
+              <button key={r.id} type="button" onClick={() => onDismiss(job.openings.map((o) => o.jobId), r.id, job.companyId)} className="h-9 max-w-full cursor-pointer truncate rounded-full border bg-card px-3 text-sm hover:border-primary hover:text-primary">
                 {r.label(job.company)}
               </button>
             ))}
           </div>
         </div>
       )}
+
+      <div className="flex items-center gap-2 border-t px-4 py-3 sm:px-5">
+        <a
+          href={`/api/jobs/${(job.openings[0] ?? job).jobId}/go`}
+          target="_blank"
+          rel="noopener"
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          Apply<span className="sr-only"> for {job.title} on {job.company}&apos;s site (opens in a new tab)</span>
+          <ArrowUpRight className="size-4" aria-hidden="true" />
+        </a>
+        <button type="button" onClick={() => setAsking((v) => !v)} aria-expanded={asking} className="inline-flex h-10 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+          Not for me<span className="sr-only">: {job.title} at {job.company}</span>
+        </button>
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={detailsId} className="ml-auto inline-flex h-10 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2 text-sm text-primary hover:bg-primary-soft">
+          {many ? `${job.openings.length} openings · why` : "Why this match"}
+          <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden="true" />
+        </button>
+      </div>
     </article>
   );
 }

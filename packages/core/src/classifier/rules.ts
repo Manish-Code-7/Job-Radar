@@ -222,7 +222,7 @@ export function parseSalary(text: string): SalaryResult {
 /* -------------------------------- Track -------------------------------- */
 const TRACK_RULES: [Track, RegExp, RegExp?][] = [
   // Chip design, embedded and firmware first: their titles also say "engineer"/"architecture" and used to land in software.
-  ["hardware", /\b(asic|vlsi|rtl|soc|fpga|silicon|analog|mixed[- ]signal|pcb|physical design|dft|post[- ]silicon|pre[- ]silicon|design verification|verification engineer|power architecture|circuit|layout engineer|cad engineer|eda|firmware|embedded|hardware|board design|signal integrity|semiconductor|verilog|systemverilog|uvm|memory subsystem|chip)\b/i],
+  ["hardware", /^(?!.*\b(software|sdet|full[- ]?stack|backend|frontend|web|cloud|data)\b).*\b(asic|vlsi|rtl|soc|fpga|silicon|analog|mixed[- ]signal|pcb|physical design|dft|post[- ]silicon|pre[- ]silicon|design verification|verification engineer|power architecture|circuit|layout engineer|cad engineer|eda|firmware|embedded|hardware|board design|signal integrity|semiconductor|verilog|systemverilog|uvm|memory subsystem|chip)\b/i],
   ["ai_ml", /\b(machine learning|deep learning|data scien\w*|computer vision|nlp|natural language|llm|gen ?ai|generative ai|artificial intelligence|mlops|applied scientist|research scientist)\b/i, /\b(AI|ML)\b/],
   ["devops", /\b(devops|dev ops|site reliability|sre|platform engineer\w*|infrastructure|infra|cloud engineer|cloud ops|devsecops|kubernetes|release engineer)\b/i],
   ["data", /\b(data engineer\w*|data analyst|analytics engineer|business intelligence|bi developer|etl|big data|data platform|data analytics)\b/i],

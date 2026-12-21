@@ -1,5 +1,5 @@
 "use client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, RefreshCw, Search, SearchX, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -34,6 +34,8 @@ export default function Feed() {
   const [qText, setQText] = useState("");
   const [q, setQ] = useState("");
   const [toast, setToast] = useState<string | null>(null);
+  const [limit, setLimit] = useState(20);
+  useEffect(() => setLimit(20), [track, city, remoteOnly, sort, minStrength, q]); // new filters start from the top
   useEffect(() => {
     const t = setTimeout(() => setQ(qText.trim()), 300); // debounce typing
     return () => clearTimeout(t);
@@ -56,10 +58,11 @@ export default function Feed() {
     if (p && (!p.onboardedAt || !p.consentAt || p.consentWithdrawnAt)) window.location.replace("/onboarding");
   }, [p]);
 
-  const input = { track: track === "all" ? undefined : track, city: city || undefined, remoteOnly: remoteOnly || undefined, sort, minStrength, q: q || undefined };
+  const input = { track: track === "all" ? undefined : track, city: city || undefined, remoteOnly: remoteOnly || undefined, sort, minStrength, q: q || undefined, limit };
   const feed = useQuery({
     ...trpc.me.feed.queryOptions(input),
     enabled: !!p?.onboardedAt,
+    placeholderData: keepPreviousData, // "Show more" / filter changes keep the list on screen
     refetchInterval: (q) => {
       const d = q.state.data;
       return !d || !d.upToDate ? 2500 : false;
@@ -91,8 +94,8 @@ export default function Feed() {
           <h1 className="mt-0.5 text-[26px] font-semibold tracking-tight">Your matches</h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
             <BadgeCheck className="size-4 text-ok" aria-hidden="true" />
-            {feed.data ? <><b className="font-semibold text-foreground tabular-nums">{count}</b> verified {count === 1 ? "opening" : "openings"}</> : "Loading"}
-            {now && feed.data?.computedAt && <span>· updated {ago(feed.data.computedAt)}</span>}
+            {feed.data ? <>Every job here was checked open on the company&apos;s own site in the last 3 days</> : "Loading"}
+            {now && feed.data?.computedAt && <span>· matched {ago(feed.data.computedAt)}</span>}
           </p>
         </div>
         <button type="button" onClick={() => refresh.mutate()} disabled={refresh.isPending || computing} aria-label="Refresh matches" className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border bg-card text-sm hover:bg-muted sm:w-auto sm:px-3.5">
@@ -158,6 +161,13 @@ export default function Feed() {
       ) : count ? (
         <ul className="space-y-3">
           {feed.data!.jobs.map((j) => <li key={j.jobId}><JobCard job={j as FeedJob} onDismiss={(jobIds, reason, companyId) => dismiss.mutate({ jobIds, reason, companyId })} /></li>)}
+          {count >= limit && limit < 100 && (
+            <li className="pt-2 text-center">
+              <button type="button" onClick={() => setLimit((l) => Math.min(100, l + 20))} disabled={feed.isFetching} className="inline-flex h-11 cursor-pointer items-center rounded-lg border bg-card px-5 text-sm font-medium hover:bg-muted disabled:opacity-60">
+                {feed.isFetching ? "Loading…" : "Show more matches"}
+              </button>
+            </li>
+          )}
         </ul>
       ) : !computing ? (
         <div className="rounded-xl border bg-card px-6 py-12 text-center">

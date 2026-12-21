@@ -117,7 +117,7 @@ export function scoreMatch(p: MatchProfile, j: MatchJob, now = new Date()): Matc
 
   const reasons: string[] = [];
   if (matched.length) reasons.push(`You know ${matched.slice(0, 4).join(", ")}${matched.length > 4 ? ` +${matched.length - 4} more` : ""}`);
-  if (related.length) reasons.push(`Close to what you know: ${related.slice(0, 3).join(", ")}`);
+  if (related.length) reasons.push(`Related to your skills: ${related.slice(0, 3).join(", ")}`);
   if (j.minYears == null) reasons.push("Experience not stated");
   else if (j.minYears <= p.experienceMonths / 12) reasons.push(j.minYears === 0 ? "Open to freshers" : `Asks ${j.minYears}+ yr, you have ${(p.experienceMonths / 12).toFixed(1).replace(/\.0$/, "")}`);
   else reasons.push(`Asks ${j.minYears}+ yr: a stretch`);

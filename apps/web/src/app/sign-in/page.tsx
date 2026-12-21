@@ -118,23 +118,23 @@ function SignIn() {
   }
 
   return (
-    <main className="grid min-h-dvh lg:grid-cols-2">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
-        <Link href="/" className="flex items-center gap-2.5 font-semibold"><Logo className="size-8 [&_rect]:fill-primary-foreground/15" />Job Radar</Link>
+    <main className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <aside className="relative hidden flex-col gap-16 overflow-hidden border-r bg-card p-12 lg:flex">
+        <Link href="/" className="flex items-center gap-2.5 font-semibold"><Logo className="size-8" />Job Radar</Link>
         <div>
-          <h2 className="max-w-md text-3xl font-semibold leading-tight tracking-tight">Every job here was open when we checked it today.</h2>
-          <ul className="mt-8 space-y-3 text-[15px] opacity-90">
+          <h2 className="max-w-sm text-[28px] font-semibold leading-tight tracking-tight">Every job here was open when we checked it today.</h2>
+          <ul className="mt-8 space-y-3 text-[15px] text-muted-foreground">
             {["Straight from company career pages", "Only roles for 0–2 years' experience", "Matched to your resume, privately"].map((t) => (
-              <li key={t} className="flex items-center gap-3"><span className="grid size-6 place-items-center rounded-full bg-primary-foreground/15"><Check className="size-3.5" aria-hidden="true" /></span>{t}</li>
+              <li key={t} className="flex items-center gap-3"><span className="grid size-6 place-items-center rounded-full bg-primary-soft text-primary"><Check className="size-3.5" aria-hidden="true" /></span>{t}</li>
             ))}
           </ul>
         </div>
-        <p className="text-sm opacity-70">Free for job seekers.</p>
+        <p className="mt-auto text-sm text-muted-foreground">Free for job seekers.</p>
       </aside>
 
       <section className="flex flex-col px-4 py-8 sm:px-8">
         <Link href="/" className="flex items-center gap-2.5 font-semibold lg:hidden"><Logo />Job Radar</Link>
-        <div className="mx-auto my-auto w-full max-w-sm py-10">
+        <div className="mx-auto mt-12 w-full max-w-sm pb-10 sm:my-auto sm:py-10">
           <h1 className="text-[26px] font-semibold tracking-tight">{sent ? "Check your email" : "Sign in or create an account"}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {sent ? <>We sent a 6-digit code to <b className="font-medium text-foreground">{email}</b>. It expires in 10 minutes.</> : "No password needed. We'll email you a one-time code."}

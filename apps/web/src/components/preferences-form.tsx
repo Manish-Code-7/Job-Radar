@@ -6,7 +6,8 @@ import { Chips } from "./chips";
 
 export const TRACK_OPTIONS = ["software", "ai_ml", "devops", "data", "qa", "hardware"] as const;
 export const TRACK_LABEL: Record<string, string> = { software: "Software", ai_ml: "AI / ML", devops: "DevOps / SRE", data: "Data", qa: "QA / Testing", hardware: "Embedded & VLSI", other: "Other" };
-const KIND_OPTIONS = ["services", "staffing", "startup", "mnc", "gcc", "product"] as const;
+// Staffing agencies are always excluded (not a choice), so they are not offered here.
+const KIND_OPTIONS = ["services", "startup", "mnc", "gcc", "product"] as const;
 const KIND_LABEL: Record<string, string> = { services: "IT services", staffing: "Staffing agencies", startup: "Startups", mnc: "MNCs", gcc: "GCCs", product: "Product companies" };
 
 export interface Prefs {
@@ -17,18 +18,18 @@ export interface Prefs {
   avoidKinds: string[];
 }
 
-export function PreferencesForm({ initial, cities, onSave, saving, submitLabel }: { initial: Prefs; cities: readonly string[]; onSave: (p: Prefs) => void; saving?: boolean; submitLabel: string }) {
+export function PreferencesForm({ initial, cities, onSave, saving, submitLabel, onBack }: { initial: Prefs; cities: readonly string[]; onSave: (p: Prefs) => void; saving?: boolean; submitLabel: string; onBack?: () => void }) {
   const [p, setP] = useState<Prefs>(initial);
   return (
     <form
       className="space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
-        onSave(p);
+        onSave({ ...p, avoidKinds: [...new Set([...p.avoidKinds, "staffing"])] });
       }}
     >
-      <Chips label="Roles you want *" hint="Required. Pick one or more." options={TRACK_OPTIONS} value={p.tracks as (typeof TRACK_OPTIONS)[number][]} onChange={(tracks) => setP({ ...p, tracks })} render={(t) => TRACK_LABEL[t]!} />
-      <Chips label="Cities *" hint="Required: pick at least one city, or turn on remote below." options={cities} value={p.cities} onChange={(c) => setP({ ...p, cities: c })} />
+      <Chips label="Roles you want" required hint="Pick one or more." options={TRACK_OPTIONS} value={p.tracks as (typeof TRACK_OPTIONS)[number][]} onChange={(tracks) => setP({ ...p, tracks })} render={(t) => TRACK_LABEL[t]!} />
+      <Chips label="Cities" required hint="Pick at least one, or turn on remote below." initialVisible={6} options={cities} value={p.cities} onChange={(c) => setP({ ...p, cities: c })} />
       <label className="flex min-h-14 cursor-pointer items-center justify-between gap-4 rounded-xl border bg-card px-4">
         <span>
           <span className="block text-sm font-medium">Remote jobs in India</span>
@@ -39,17 +40,20 @@ export function PreferencesForm({ initial, cities, onSave, saving, submitLabel }
       </label>
       <div>
         <Label htmlFor="minpay">Minimum pay <span className="font-normal text-muted-foreground">(LPA, optional)</span></Label>
-        <Input id="minpay" type="number" min={0} max={100} step={0.5} placeholder="e.g. 6" className="w-32" value={p.minPayLpa ?? ""} onChange={(e) => setP({ ...p, minPayLpa: e.target.value === "" ? null : Number(e.target.value) })} />
+        <Input id="minpay" type="number" inputMode="decimal" min={0} max={100} step={0.5} placeholder="e.g. 6" className="max-w-48" value={p.minPayLpa ?? ""} onChange={(e) => setP({ ...p, minPayLpa: e.target.value === "" ? null : Number(e.target.value) })} />
         <Hint>Only applied when a job states its pay. Most don&apos;t.</Hint>
       </div>
-      <Chips label="Hide jobs from" hint="We already leave out staffing agencies by default." options={KIND_OPTIONS} value={p.avoidKinds as (typeof KIND_OPTIONS)[number][]} onChange={(avoidKinds) => setP({ ...p, avoidKinds })} render={(k) => KIND_LABEL[k]!} />
+      <Chips label="Hide jobs from" hint="Optional. Staffing agencies and consultancies are always left out." options={KIND_OPTIONS} value={p.avoidKinds.filter((k) => k !== "staffing") as (typeof KIND_OPTIONS)[number][]} onChange={(avoidKinds) => setP({ ...p, avoidKinds })} render={(k) => KIND_LABEL[k]!} />
       {(!p.tracks.length || (!p.cities.length && !p.remoteOk)) && (
         <p role="alert" className="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad">
           {!p.tracks.length ? "Pick at least one role. " : ""}
           {!p.cities.length && !p.remoteOk ? "Pick at least one city, or turn on remote jobs." : ""}
         </p>
       )}
-      <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={saving || !p.tracks.length || (!p.cities.length && !p.remoteOk)}>{saving ? "Saving…" : submitLabel}</Button>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+        {onBack && <Button type="button" variant="ghost" size="lg" onClick={onBack}>Back</Button>}
+        <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={saving || !p.tracks.length || (!p.cities.length && !p.remoteOk)}>{saving ? "Saving…" : submitLabel}</Button>
+      </div>
     </form>
   );
 }
