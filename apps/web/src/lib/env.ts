@@ -32,3 +32,6 @@ export const env = {
   AI_PROVIDER: process.env.NEON_AI_GATEWAY_TOKEN ? "Neon AI Gateway" : process.env.GEMINI_API_KEY ? "Gemini free tier" : "off",
 };
 export const isAdminEmail = (email?: string | null) => !!email && env.ADMIN_EMAILS.includes(email.toLowerCase());
+/** Admin = listed email AND proven ownership of it (Google or email code). A password sign-up with an
+ *  unverified address must never get admin, or anyone could register an admin's email. */
+export const isAdminUser = (u?: { email?: string | null; emailVerified?: boolean | null } | null) => !!u?.emailVerified && isAdminEmail(u.email);

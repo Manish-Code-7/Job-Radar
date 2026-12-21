@@ -1,6 +1,6 @@
 import "server-only";
 import { createNeonAuth } from "@neon/auth/next/server";
-import { env, isAdminEmail } from "./env";
+import { env, isAdminUser } from "./env";
 
 /**
  * Neon Auth (Managed Better Auth). Users and sessions live in the `neon_auth` schema of our Neon
@@ -24,5 +24,5 @@ export async function getSession() {
 
 export async function requireAdmin() {
   const s = await getSession();
-  return s && isAdminEmail(s.user.email) ? s : null;
+  return s && isAdminUser(s.user) ? s : null;
 }

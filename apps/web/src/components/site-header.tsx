@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/env";
+import { isAdminUser } from "@/lib/env";
 import { Logo } from "./logo";
 import { AccountMenu, MobileTabs, NavLinks } from "./site-nav";
 
 export async function SiteHeader() {
   const s = await getSession().catch(() => null);
-  const user = s ? { email: s.user.email, name: s.user.name ?? "", admin: isAdminEmail(s.user.email) } : null;
+  const user = s ? { email: s.user.email, name: s.user.name ?? "", admin: isAdminUser(s.user) } : null;
   return (
     <>
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md">

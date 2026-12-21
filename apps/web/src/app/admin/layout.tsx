@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { isAdminEmail } from "@/lib/env";
+import { isAdminUser } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ const NAV = [
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const s = await getSession().catch(() => null);
   if (!s) redirect("/sign-in?next=/admin");
-  if (!isAdminEmail(s.user.email)) {
+  if (!isAdminUser(s.user)) {
     return <main className="mx-auto max-w-md px-4 py-20 text-center"><h1 className="text-xl font-semibold">Not an admin</h1><p className="mt-2 text-sm text-muted-foreground">{s.user.email} is not in ADMIN_EMAILS.</p></main>;
   }
   return (

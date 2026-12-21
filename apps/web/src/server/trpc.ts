@@ -3,7 +3,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { isAdminEmail } from "@/lib/env";
+import { isAdminUser } from "@/lib/env";
 
 export async function createContext() {
   const session = await getSession().catch(() => null);
@@ -22,6 +22,6 @@ export const userProcedure = t.procedure.use(({ ctx, next }) => {
 });
 
 export const adminProcedure = t.procedure.use(({ ctx, next }) => {
-  if (!ctx.session || !isAdminEmail(ctx.session.user.email)) throw new TRPCError({ code: "FORBIDDEN" });
+  if (!ctx.session || !isAdminUser(ctx.session.user)) throw new TRPCError({ code: "FORBIDDEN" });
   return next({ ctx: { ...ctx, session: ctx.session } });
 });
