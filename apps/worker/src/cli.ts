@@ -1,5 +1,6 @@
 import { getAdapter, hasAdapter, type ListResult } from "@job-radar/core";
-import { and, companies, eq, ilike, inArray, jobs, sql, type CompanyRow } from "@job-radar/db";
+import { and, companies, eq, ilike, inArray, isNull, jobs, ne, sql, type CompanyRow } from "@job-radar/db";
+import PgBoss from "pg-boss";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -136,6 +137,16 @@ async function main() {
           const all = await deps.db.select().from(companies).where(and(eq(companies.active, true), eq(companies.excluded, false))).orderBy(companies.name);
           for (const c of all.filter((_, i) => i % of === shard)) printCrawl(await crawlCompany(deps, c, { dry: values.dry }));
         } else throw new Error("crawl needs --company <name> or --shard N [--of M]");
+        break;
+      }
+      case "crawl-new": {
+        // Queue every company that has a portal but has never been crawled; the running worker picks them up.
+        const boss = new PgBoss({ connectionString: env.QUEUE_DATABASE_URL ?? env.DATABASE_URL!, schema: "pgboss", supervise: false, schedule: false, migrate: false, max: 2 });
+        await boss.start();
+        const list = await deps.db.select().from(companies).where(and(eq(companies.active, true), eq(companies.excluded, false), isNull(companies.lastCrawledAt), ne(companies.ats, "unknown")));
+        for (const c of list) await boss.send("crawl:company", { companyId: c.id }, { singletonKey: `crawl:${c.id}`, retryLimit: 1 });
+        await boss.stop({ graceful: false });
+        console.log(`queued ${list.length} crawls`);
         break;
       }
       case "detect": {

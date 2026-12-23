@@ -1,0 +1,1392 @@
+{
+ "note": "India-wide additions found by `pnpm worker discover`: each board listed jobs in India when added.",
+ "updated": "2026-12-23",
+ "companies": [
+  {
+   "name": "3M",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://3m.wd1.myworkdayjobs.com/Search",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Adyen",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "adyen",
+   "careers": "https://job-boards.greenhouse.io/adyen",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Agilent",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://agilent.wd5.myworkdayjobs.com/Agilent_Careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Agoda",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "agoda",
+   "careers": "https://job-boards.greenhouse.io/agoda",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Airbnb",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "airbnb",
+   "careers": "https://job-boards.greenhouse.io/airbnb",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Airwallex",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "airwallex",
+   "careers": "https://jobs.ashbyhq.com/airwallex",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Allegion",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://allegion.wd5.myworkdayjobs.com/careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Allstate India",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://allstate.wd5.myworkdayjobs.com/allstate_careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "AlphaGrep",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "alphagrepsecurities",
+   "careers": "https://job-boards.greenhouse.io/alphagrepsecurities",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Ameriprise",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://ameriprise.wd5.myworkdayjobs.com/Ameriprise",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Amgen",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://amgen.wd1.myworkdayjobs.com/Careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Anaplan",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "anaplan",
+   "careers": "https://job-boards.greenhouse.io/anaplan",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Anthropic",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "anthropic",
+   "careers": "https://job-boards.greenhouse.io/anthropic",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Astera Labs",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "asteralabs",
+   "careers": "https://job-boards.greenhouse.io/asteralabs",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Baxter",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://baxter.wd1.myworkdayjobs.com/baxter",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Bazaarvoice",
+   "kind": "Product",
+   "ats": "lever",
+   "slug": "bazaarvoice",
+   "careers": "https://jobs.lever.co/bazaarvoice",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Binance",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "binance",
+   "careers": "https://job-boards.greenhouse.io/binance",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Blue Yonder",
+   "kind": "Product",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://jda.wd5.myworkdayjobs.com/JDA_Careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "BorgWarner",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://borgwarner.wd5.myworkdayjobs.com/BorgWarner_Careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Bristol Myers Squibb",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://bristolmyerssquibb.wd5.myworkdayjobs.com/BMS",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Carrier",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://carrier.wd5.myworkdayjobs.com/jobs",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Caterpillar",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://cat.wd5.myworkdayjobs.com/CaterpillarCareers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Celigo",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "celigo",
+   "careers": "https://job-boards.greenhouse.io/celigo",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Ciena",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://ciena.wd5.myworkdayjobs.com/Careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Clear Street",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "clearstreet",
+   "careers": "https://job-boards.greenhouse.io/clearstreet",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "ClickHouse",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "clickhouse",
+   "careers": "https://jobs.ashbyhq.com/clickhouse",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Coinbase",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "coinbase",
+   "careers": "https://job-boards.greenhouse.io/coinbase",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Commerceiq",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "commerceiq",
+   "careers": "https://job-boards.greenhouse.io/commerceiq",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Commure",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "commure",
+   "careers": "https://jobs.ashbyhq.com/commure",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Coupa",
+   "kind": "Product",
+   "ats": "lever",
+   "slug": "coupa",
+   "careers": "https://jobs.lever.co/coupa",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "CrowdStrike",
+   "kind": "Product",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://crowdstrike.wd5.myworkdayjobs.com/crowdstrikecareers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "CynLr",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "cynlr",
+   "careers": "https://jobs.ashbyhq.com/cynlr",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Datadog",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "datadog",
+   "careers": "https://job-boards.greenhouse.io/datadog",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Diageo",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://diageo.wd3.myworkdayjobs.com/Diageo_Careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "DigitalOcean",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "digitalocean98",
+   "careers": "https://job-boards.greenhouse.io/digitalocean98",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Drivewealth",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "drivewealth",
+   "careers": "https://jobs.ashbyhq.com/drivewealth",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Duolingo",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "duolingo",
+   "careers": "https://job-boards.greenhouse.io/duolingo",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Elanco",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://elanco.wd5.myworkdayjobs.com/External_Career",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Elastic",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "elastic",
+   "careers": "https://job-boards.greenhouse.io/elastic",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Equifax",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://equifax.wd5.myworkdayjobs.com/External",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Equinix",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://equinix.wd1.myworkdayjobs.com/External",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Ethos Life",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "ethoslife",
+   "careers": "https://job-boards.greenhouse.io/ethoslife",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Fastly",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "fastly",
+   "careers": "https://job-boards.greenhouse.io/fastly",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Figma",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "figma",
+   "careers": "https://job-boards.greenhouse.io/figma",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Findem",
+   "kind": "Product",
+   "ats": "lever",
+   "slug": "findem",
+   "careers": "https://jobs.lever.co/findem",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Five9",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "five9",
+   "careers": "https://job-boards.greenhouse.io/five9",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Fivetran",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "fivetran",
+   "careers": "https://job-boards.greenhouse.io/fivetran",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Flexport",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "flexport",
+   "careers": "https://job-boards.greenhouse.io/flexport",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "FourKites",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "fourkites",
+   "careers": "https://job-boards.greenhouse.io/fourkites",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Gap Inc",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://gapinc.wd1.myworkdayjobs.com/GAPINC",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Gartner",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://gartner.wd5.myworkdayjobs.com/EXT",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "General Motors",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Genesys",
+   "kind": "Product",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://genesys.wd1.myworkdayjobs.com/Genesys",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "GitLab",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "gitlab",
+   "careers": "https://job-boards.greenhouse.io/gitlab",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Glance",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "glance",
+   "careers": "https://job-boards.greenhouse.io/glance",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "GlobalFoundries",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://globalfoundries.wd1.myworkdayjobs.com/External",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "GSK",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://gsk.wd5.myworkdayjobs.com/GSKCareers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Guidewire",
+   "kind": "Product",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://guidewire.wd5.myworkdayjobs.com/external",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Highlevel",
+   "kind": "Product",
+   "ats": "lever",
+   "slug": "gohighlevel",
+   "careers": "https://jobs.lever.co/gohighlevel",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Hitachi Energy",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://hitachi.wd1.myworkdayjobs.com/hitachi",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Illumina",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://illumina.wd1.myworkdayjobs.com/illumina-careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "IMC",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "imc",
+   "careers": "https://job-boards.greenhouse.io/imc",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "IQVIA",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://iqvia.wd1.myworkdayjobs.com/IQVIA",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "JFrog",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "jfrog",
+   "careers": "https://job-boards.greenhouse.io/jfrog",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Jump Trading",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "jumptrading",
+   "careers": "https://job-boards.greenhouse.io/jumptrading",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Kimberly-Clark",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://kimberlyclark.wd1.myworkdayjobs.com/GLOBAL",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Komodo Health",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "komodohealth",
+   "careers": "https://job-boards.greenhouse.io/komodohealth",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "LaunchDarkly",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "launchdarkly",
+   "careers": "https://job-boards.greenhouse.io/launchdarkly",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "LogicMonitor",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "logicmonitor",
+   "careers": "https://job-boards.greenhouse.io/logicmonitor",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Logitech",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://logitech.wd5.myworkdayjobs.com/Logitech",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Lookout",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "lookout",
+   "careers": "https://job-boards.greenhouse.io/lookout",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Magna",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://magna.wd3.myworkdayjobs.com/Magna",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Matillion",
+   "kind": "Product",
+   "ats": "lever",
+   "slug": "matillion",
+   "careers": "https://jobs.lever.co/matillion",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Medtronic",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://medtronic.wd1.myworkdayjobs.com/MedtronicCareers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Mercer",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://mmc.wd1.myworkdayjobs.com/MMC",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Mixpanel",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "mixpanel",
+   "careers": "https://job-boards.greenhouse.io/mixpanel",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Motive",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "gomotive",
+   "careers": "https://job-boards.greenhouse.io/gomotive",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Motorola Solutions",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://motorolasolutions.wd5.myworkdayjobs.com/Careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Nasdaq",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://nasdaq.wd1.myworkdayjobs.com/Global_External_Site",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Navan",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "tripactions",
+   "careers": "https://job-boards.greenhouse.io/tripactions",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Neo4j",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "neo4j",
+   "careers": "https://job-boards.greenhouse.io/neo4j",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Netradyne",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "netradyne",
+   "careers": "https://job-boards.greenhouse.io/netradyne",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Netskope",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "netskope",
+   "careers": "https://job-boards.greenhouse.io/netskope",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "New Relic",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "newrelic",
+   "careers": "https://job-boards.greenhouse.io/newrelic",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Nium",
+   "kind": "Product",
+   "ats": "lever",
+   "slug": "nium",
+   "careers": "https://jobs.lever.co/nium",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Notion",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "notion",
+   "careers": "https://jobs.ashbyhq.com/notion",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Novartis",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://novartis.wd3.myworkdayjobs.com/Novartis_Careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Nuveen / TIAA",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://tiaa.wd1.myworkdayjobs.com/Search",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Oaknorth",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "oaknorth",
+   "careers": "https://jobs.ashbyhq.com/oaknorth",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Okta",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "okta",
+   "careers": "https://job-boards.greenhouse.io/okta",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "OpenAI",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "openai",
+   "careers": "https://jobs.ashbyhq.com/openai",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Outreach",
+   "kind": "Product",
+   "ats": "lever",
+   "slug": "outreach",
+   "careers": "https://jobs.lever.co/outreach",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Paxos",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "paxos",
+   "careers": "https://jobs.ashbyhq.com/paxos",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Payoneer",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "payoneer",
+   "careers": "https://job-boards.greenhouse.io/payoneer",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Percona",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "percona",
+   "careers": "https://jobs.ashbyhq.com/percona",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Pfizer",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://pfizer.wd1.myworkdayjobs.com/PfizerCareers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Ping Identity",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "pingidentity",
+   "careers": "https://job-boards.greenhouse.io/pingidentity",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Point72",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "point72",
+   "careers": "https://job-boards.greenhouse.io/point72",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "project44",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "project44",
+   "careers": "https://job-boards.greenhouse.io/project44",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Pubmatic",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "pubmatic",
+   "careers": "https://job-boards.greenhouse.io/pubmatic",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Pure Storage",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "purestorage",
+   "careers": "https://job-boards.greenhouse.io/purestorage",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Quantcast",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "quantcast",
+   "careers": "https://jobs.ashbyhq.com/quantcast",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Red Hat",
+   "kind": "Product",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://redhat.wd5.myworkdayjobs.com/jobs",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Redis",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "redis",
+   "careers": "https://jobs.ashbyhq.com/redis",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "RELX / LexisNexis",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://relx.wd3.myworkdayjobs.com/relx",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Roblox",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "roblox",
+   "careers": "https://job-boards.greenhouse.io/roblox",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Roche",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://roche.wd3.myworkdayjobs.com/roche-ext",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Roku",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "roku",
+   "careers": "https://job-boards.greenhouse.io/roku",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Salesloft",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "salesloft",
+   "careers": "https://job-boards.greenhouse.io/salesloft",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "SambaNova",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "sambanovasystems",
+   "careers": "https://job-boards.greenhouse.io/sambanovasystems",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Sanofi",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://sanofi.wd3.myworkdayjobs.com/SanofiCareers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Scale AI",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "scaleai",
+   "careers": "https://job-boards.greenhouse.io/scaleai",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Scopely",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "scopely",
+   "careers": "https://job-boards.greenhouse.io/scopely",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "SeekOut",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "seekout",
+   "careers": "https://job-boards.greenhouse.io/seekout",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "ServiceTitan",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "servicetitan",
+   "careers": "https://jobs.ashbyhq.com/servicetitan",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Silicon Labs",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://silabs.wd1.myworkdayjobs.com/SiliconlabsCareers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "SingleStore",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "singlestore",
+   "careers": "https://job-boards.greenhouse.io/singlestore",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Skydio",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "skydio",
+   "careers": "https://jobs.ashbyhq.com/skydio",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Smallest AI",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "smallest",
+   "careers": "https://jobs.ashbyhq.com/smallest",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Snowflake",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "snowflake",
+   "careers": "https://jobs.ashbyhq.com/snowflake",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "SolarWinds",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "solarwinds",
+   "careers": "https://job-boards.greenhouse.io/solarwinds",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Sonatype",
+   "kind": "Product",
+   "ats": "lever",
+   "slug": "sonatype",
+   "careers": "https://jobs.lever.co/sonatype",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Squarepoint Capital",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "squarepointcapital",
+   "careers": "https://job-boards.greenhouse.io/squarepointcapital",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Starburst",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "starburst",
+   "careers": "https://job-boards.greenhouse.io/starburst",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Stripe",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "stripe",
+   "careers": "https://job-boards.greenhouse.io/stripe",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Stryker",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://stryker.wd1.myworkdayjobs.com/StrykerCareers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Sumo Logic",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "sumologic",
+   "careers": "https://job-boards.greenhouse.io/sumologic",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Sun Life",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Taboola",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "taboola",
+   "careers": "https://job-boards.greenhouse.io/taboola",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Tala",
+   "kind": "Product",
+   "ats": "lever",
+   "slug": "tala",
+   "careers": "https://jobs.lever.co/tala",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Tenstorrent",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "tenstorrent",
+   "careers": "https://job-boards.greenhouse.io/tenstorrent",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Thomson Reuters",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://thomsonreuters.wd5.myworkdayjobs.com/External_Career_Site",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Tide",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "tide",
+   "careers": "https://job-boards.greenhouse.io/tide",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Toast",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "toast",
+   "careers": "https://job-boards.greenhouse.io/toast",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "TransUnion",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://transunion.wd5.myworkdayjobs.com/TransUnion",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Trimble",
+   "kind": "Product",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://trimble.wd1.myworkdayjobs.com/TrimbleCareers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "UiPath",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "uipath",
+   "careers": "https://jobs.ashbyhq.com/uipath",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Veeva",
+   "kind": "Product",
+   "ats": "lever",
+   "slug": "veeva",
+   "careers": "https://jobs.lever.co/veeva",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Verint",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "verint",
+   "careers": "https://jobs.ashbyhq.com/verint",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Warner Bros. Discovery",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://warnerbros.wd5.myworkdayjobs.com/global",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Waymo",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "waymo",
+   "careers": "https://job-boards.greenhouse.io/waymo",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Wiz",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "wizinc",
+   "careers": "https://job-boards.greenhouse.io/wizinc",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Wolters Kluwer",
+   "kind": "GCC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://wk.wd3.myworkdayjobs.com/External",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "WorldQuant",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "worldquant",
+   "careers": "https://job-boards.greenhouse.io/worldquant",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Xylem",
+   "kind": "MNC",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://xylem.wd5.myworkdayjobs.com/xylem-careers",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Yext",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "yext",
+   "careers": "https://job-boards.greenhouse.io/yext",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Yugabyte",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "yugabyte",
+   "careers": "https://job-boards.greenhouse.io/yugabyte",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Zapier",
+   "kind": "Product",
+   "ats": "ashby",
+   "slug": "zapier",
+   "careers": "https://jobs.ashbyhq.com/zapier",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Zendesk",
+   "kind": "Product",
+   "ats": "workday",
+   "slug": null,
+   "careers": "https://zendesk.wd1.myworkdayjobs.com/zendesk",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Zenoti",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "zenoti",
+   "careers": "https://job-boards.greenhouse.io/zenoti",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Zinnia",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "zinnia",
+   "careers": "https://job-boards.greenhouse.io/zinnia",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Zocdoc",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "zocdoc",
+   "careers": "https://job-boards.greenhouse.io/zocdoc",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Zoominfo",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "zoominfo",
+   "careers": "https://job-boards.greenhouse.io/zoominfo",
+   "readable": true,
+   "cities": []
+  },
+  {
+   "name": "Zuora",
+   "kind": "Product",
+   "ats": "greenhouse",
+   "slug": "zuora",
+   "careers": "https://job-boards.greenhouse.io/zuora",
+   "readable": true,
+   "cities": []
+  }
+ ]
+}

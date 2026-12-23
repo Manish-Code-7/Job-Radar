@@ -96,7 +96,8 @@ export async function crawlCompany(deps: Deps, company: CompanyRow, o: CrawlOpti
     http: guard.http,
     browser: guard.browser,
     knownJobIds: o.dry ? new Set() : await knownJobIds(deps.db, company.id),
-    maxDetailFetches: o.maxDetailFetches ?? (o.dry ? 5 : 40),
+    // The first crawl reads more job pages, so a big new employer is useful from day one.
+    maxDetailFetches: o.maxDetailFetches ?? (o.dry ? 5 : adapter.tier === "api" && !company.lastCrawledAt ? 150 : 40),
     ai: deps.ai,
     log: (m, meta) => info(m, { company: company.name, ...meta }),
   };
