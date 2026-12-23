@@ -194,16 +194,25 @@ async function main() {
       }
       case "backfill": {
         // 1) Re-file each open job's field (track) from its title with the current rules.
-        // 2) Compute the missing embeddings, using the same text as ingest.
-        const { trackFromTitle } = await import("@job-radar/core");
+        // 2) Take jobs off the fresher list when the current title rules call them senior (never adds any).
+        // 3) Compute the missing embeddings, using the same text as ingest.
+        const { seniorityFromTitle, trackFromTitle } = await import("@job-radar/core");
         const { embed } = await import("./embeddings");
-        const open = await deps.db.select({ id: jobs.id, title: jobs.title, track: jobs.track, skills: jobs.skills, summary: jobs.summary, embedding: jobs.embedding }).from(jobs).where(eq(jobs.status, "open"));
+        const open = await deps.db.select({ id: jobs.id, title: jobs.title, track: jobs.track, skills: jobs.skills, summary: jobs.summary, embedding: jobs.embedding, eligible: jobs.freshersEligible, minYears: jobs.minYears }).from(jobs).where(eq(jobs.status, "open"));
         let retracked = 0;
+        let tooSenior = 0;
         for (const j of open) {
           const t = trackFromTitle(j.title) ?? "other";
           if (t !== j.track) {
             await deps.db.update(jobs).set({ track: t }).where(eq(jobs.id, j.id));
             retracked++;
+          }
+          if (!j.eligible) continue;
+          const sen = seniorityFromTitle(j.title);
+          const reject = sen.reject ?? ((sen.level === 2 || sen.level === 3) && !(j.minYears !== null && j.minYears <= 2) ? `level ${sen.level === 2 ? "II" : "III"} without ≤2 years stated` : undefined);
+          if (reject) {
+            await deps.db.update(jobs).set({ freshersEligible: false, rejectReasons: [reject], seniority: sen.seniority }).where(eq(jobs.id, j.id));
+            tooSenior++;
           }
         }
         const missing = open.filter((j) => !j.embedding);
@@ -215,7 +224,7 @@ async function main() {
           for (let k = 0; k < batch.length; k++) await deps.db.update(jobs).set({ embedding: vecs[k]! }).where(eq(jobs.id, batch[k]!.id));
           embedded += batch.length;
         }
-        console.log({ open: open.length, retracked, missingEmbeddings: missing.length, embedded });
+        console.log({ open: open.length, retracked, tooSenior, missingEmbeddings: missing.length, embedded });
         break;
       }
       case "match": {

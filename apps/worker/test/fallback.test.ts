@@ -62,5 +62,8 @@ describe("careers page lookup", () => {
     expect(pickCareersUrl("Plivo", [{ url: "https://www.linkedin.com/company/plivo/jobs" }, { url: "https://www.plivo.com/careers/" }])?.url).toBe("https://www.plivo.com/careers/");
     expect(pickCareersUrl("Postman", [{ url: "https://boards.greenhouse.io/postman/jobs/123" }])).toMatchObject({ ats: "greenhouse" });
     expect(pickCareersUrl("Navi", [{ url: "https://www.naukri.com/navi-jobs-careers" }, { url: "https://jobs.lever.co/othercorp" }])).toBeNull();
+    expect(pickCareersUrl("Clari", [{ url: "https://careers.clarivate.com/" }])).toBeNull();
+    expect(pickCareersUrl("MPL (Mobile Premier League)", [{ url: "https://mpl.org/about/careers.php" }])).toBeNull();
+    expect(pickCareersUrl("LeadSquared", [{ url: "https://leadsquaredhrms.darwinbox.in/ms/candidate/careers" }])).toMatchObject({ ats: "darwinbox" });
   });
 });

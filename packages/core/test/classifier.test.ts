@@ -125,6 +125,20 @@ describe("seniority + employment", () => {
   ])("%s → %s", (t, e) => expect(employmentType(undefined, t)).toBe(e));
 });
 
+describe("senior titles seen on real boards", () => {
+  it.each(["Energy Consulting Team Leader", "Assoc Dir, Machine Learning", "Warehouse Supervisor", "GT Operations, AVP", "Procurement Experienced Professional", "Engineer, Product Security - 3", "Technical Leader | C++ | 12+ years"])(
+    "%s → not for freshers",
+    (t) => expect(classifyRules(raw(t, "Great team."), acme).freshersEligible).toBe(false),
+  );
+  it("counts years stated in the title", () => {
+    expect(classifyRules(raw("Java Developer (5+ years)", "Great team."), acme).minYears).toBe(5);
+    expect(classifyRules(raw("Java Developer (0-2 years)", "Great team."), acme).freshersEligible).toBe(true);
+  });
+  it("keeps officer and analyst roles", () => {
+    expect(classifyRules(raw("Cash Securities Settlement Officer", "0-2 years of experience."), acme).freshersEligible).toBe(true);
+  });
+});
+
 describe("location", () => {
   it("track comes from the title only (company blurbs mention AI)", () => {
     const c = classifyRules(raw("Accounts Payable Manager", "CRED uses AI and machine learning to build trust."), acme);
@@ -187,7 +201,7 @@ describe("AI enrichment", () => {
   });
   it("is skipped for rule-rejected jobs, and invalid output is ignored", async () => {
     const bad: JobEnricher = { enrich: async () => ({ skills: [], track: "nope" as never, freshersEligible: true, summary: "x" }) };
-    expect((await classify(raw("Senior Engineer"), acme, ai)).classifierVersion).toBe("rules-2");
-    expect((await classify(raw("Backend Engineer"), acme, bad)).classifierVersion).toBe("rules-2");
+    expect((await classify(raw("Senior Engineer"), acme, ai)).classifierVersion).toBe("rules-3");
+    expect((await classify(raw("Backend Engineer"), acme, bad)).classifierVersion).toBe("rules-3");
   });
 });

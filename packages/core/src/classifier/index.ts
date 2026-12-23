@@ -17,7 +17,7 @@ import {
 
 export * from "./rules";
 
-export const CLASSIFIER_VERSION = "rules-2"; // rules-2: hardware/embedded track; non-software engineering → other
+export const CLASSIFIER_VERSION = "rules-3"; // rules-3: leader/dir/supervisor/AVP titles are senior; years stated in the title count
 
 export interface ClassifiedJob {
   normalizedTitle: string;
@@ -83,7 +83,7 @@ export function classifyRules(raw: RawJob, company: ClassifyCompany): Classified
   const loc = parseLocations(raw.locations, raw.workplaceHint, raw.title);
   const emp = employmentType(raw.employmentTypeHint, raw.title, text);
   const sen = seniorityFromTitle(raw.title);
-  const exp = parseExperience(text);
+  const exp = parseExperience(`${raw.title}\n${text}`); // some titles state the years: "Technical Leader | 12+ years"
   const sal = parseSalary([raw.salaryHint ?? "", text].join("\n"));
   // Title only: company blurbs at the top of descriptions mention "AI" etc. and mislabel non-tech roles.
   const track = trackFromTitle(raw.title) ?? "other";

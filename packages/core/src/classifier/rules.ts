@@ -75,7 +75,7 @@ export interface SeniorityResult {
 }
 
 const SENIOR_WORDS =
-  /\b(senior|sr\.?|staff|lead|principal|manager|director|architect|head|vp|vice president|chief|distinguished|fellow)\b/i;
+  /\b(senior|sr\.?|staff|lead|leader|principal|manager|director|dir|supervisor|architect|head|[ase]?vp|vice president|chief|distinguished|fellow|experienced)\b/i;
 const ENTRY_WORDS = /\b(associate|junior|jr\.?|entry[- ]level|graduate|grad|new grad|fresher|early career|campus)\b/i;
 
 export function seniorityFromTitle(title: string): SeniorityResult {
@@ -84,7 +84,8 @@ export function seniorityFromTitle(title: string): SeniorityResult {
   // "Associate Manager", "Lead" etc. are still rejected; "Associate" alone is entry.
   if (sw) return { seniority: "senior", reject: `title contains "${sw[0]}"` };
   const roman = t.match(/\b(I{1,3}|IV|V)\b/);
-  const digit = t.match(/\b(?:SDE|SWE|engineer|developer|analyst|L|level|grade)[\s-]*([1-6])\b/i);
+  // "Engineer 3", "L4", and a level at the very end: "Engineer, Product Security - 3".
+  const digit = t.match(/\b(?:SDE|SWE|engineer|developer|analyst|L|level|grade)[\s-]*([1-6])\b/i) ?? t.match(/\s[-–]\s?([1-6])\s*$/);
   const lvl = roman ? ({ I: 1, II: 2, III: 3, IV: 4, V: 5 } as Record<string, number>)[roman[1]!] : digit ? Number(digit[1]) : undefined;
   if (lvl !== undefined && lvl >= 4) return { seniority: "mid", level: lvl, reject: `level ${lvl}` };
   if (lvl === 3) return { seniority: "mid", level: 3 }; // decided with the stated experience (see classifyRules)
