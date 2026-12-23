@@ -47,15 +47,25 @@ flowchart LR
   U(("Users")) --> CFE["Cloudflare edge"] --> CF
 ```
 
+## Database
+
+App data and the job queue live in the `db` service on our own server (Postgres 18 + pgvector, `ops/postgres`). `docker-compose.yml` points every service at it; the `DATABASE_URL` in `.env` is Neon's and is only used for the sign-in tables.
+
+- **Continuous backup:** WAL-G ships every change to R2 within 5 minutes (`wal/`), plus a full copy nightly. Seven are kept, so any moment in the last week can be restored.
+- **Second copy:** a nightly `pg_dump` to R2 (`backups/`), and the Neon sign-in tables (`backups-auth/`). 14 of each.
+- **Restore test:** every week `pgbackup` restores the latest copy into a scratch Postgres and compares row counts. Run it now: `docker compose exec pgbackup pgbackup.sh restore-test`.
+- `/api/health` goes red if changes stop reaching R2, the nightly copy fails, or the restore test fails.
+
+**Restore after losing the server.** With `.env` in place: `docker compose build db`, then `docker compose run --rm --no-deps --user postgres --entrypoint bash db -c 'wal-g backup-fetch "$PGDATA" LATEST && touch "$PGDATA/recovery.signal" && echo "restore_command = '"'"'wal-g wal-fetch %f %p'"'"'" >> "$PGDATA/postgresql.auto.conf"'`, then `docker compose up -d`. For an earlier moment, add `recovery_target_time = '2026-12-23 10:00+05:30'` and `recovery_target_action = 'promote'` to the same file first.
+
 ## Neon services
 
 | Service | Declared in `neon.ts` | Used by | How |
 |---|---|---|---|
-| Postgres 18 (+ pgvector) | always on | everything | Drizzle + `pg`. App traffic uses the pooled `DATABASE_URL`. Migrations, pg-boss (session-level advisory locks) and `pg_dump` use `DATABASE_URL_UNPOOLED`. |
+| Postgres 18 | always on | sign-in only | Holds the `neon_auth` tables. The app's own tables moved to our server on 2026-12-23. |
 | Auth (Managed Better Auth) | `auth: true` | `apps/web` | `@neon/auth`: `/api/auth/*` proxy, `proxy.ts` guards `/admin`, email OTP and Google. Users are in the `neon_auth` schema and Neon sends the OTP emails (shared SMTP; add custom SMTP before launch). Admins are `ADMIN_EMAILS`. |
-| Realtime (beta) | `preview.realtime` | admin Health page | "Recent crawl runs" is a live SQL query: `/api/admin/live/crawl-runs` seals it (admins only, 60 s capability, renewed automatically), and the browser subscribes with `useLiveQuery`. No polling. |
 | AI Gateway | `aiGateway: true` | worker classifier | google-genai pointed at `${NEON_AI_GATEWAY_BASE_URL}/gemini` with the branch token (`AI_GATEWAY_MODEL`). **Needs prepaid AI Gateway credits.** Without them every call is refused (`paid_plan_required`) and the classifier falls back to rules only. |
-| Functions | `functions.jobstats` | public | [`packages/db/src/functions/jobstats.ts`](packages/db/src/functions/jobstats.ts): `GET /` (verified-open counts) and `GET /jobs?track=&city=&limit=` (summaries + links only). URL: `neon functions get jobstats`. |
+| Functions | `functions.jobstats` | public | [`packages/db/src/functions/jobstats.ts`](packages/db/src/functions/jobstats.ts): `GET /` (verified-open counts) and `GET /jobs?track=&city=&limit=` (summaries + links only). URL: `neon functions get jobstats`.  **Reads the old Neon copy, so its numbers are frozen at 2026-12-23.** |
 
 ```bash
 neon login                       # once

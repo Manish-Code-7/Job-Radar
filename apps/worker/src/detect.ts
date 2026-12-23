@@ -9,7 +9,7 @@ export async function detectCompany(deps: Deps, c: CompanyRow, o: { dry?: boolea
   const input = { name: c.name, domain: c.domain, careersUrl: c.careersUrl };
   const guard = guardRefusals(deps.http, deps.browser());
   const ctx = { http: guard.http, browser: guard.browser };
-  const start = c.careersUrl ?? (c.domain ? `https://${c.domain}/careers` : undefined);
+  const start = c.careersUrl || (c.domain ? `https://${c.domain}/careers` : undefined);
   if (!start || !(await guard.http.isAllowed(start))) {
     info("detect skipped", { company: c.name, reason: start ? "robots.txt" : "no careers URL" });
     return { ats: "unknown", confidence: 0 };
