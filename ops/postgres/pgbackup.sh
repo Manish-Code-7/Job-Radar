@@ -36,11 +36,13 @@ restore_test() {
   if wal-g backup-fetch "$SCRATCH" LATEST; then
     touch "$SCRATCH/recovery.signal"
     if pg_ctl -D "$SCRATCH" -w -t 900 -l /tmp/restore.log -o "-p 5499 -k /tmp -c listen_addresses='' -c shared_buffers=32MB -c hot_standby=off -c archive_mode=off -c restore_command='wal-g wal-fetch %f %p'" start; then
+      # The server accepts connections only once every archived change has been replayed.
+      for _ in $(seq 1 180); do PGHOST=/tmp q -p 5499 <<<"select 1" >/dev/null 2>&1 && break; sleep 5; done
       got=$(PGHOST=/tmp q -p 5499 <<<"$counts")
       # Within 10% of live on every table (live keeps changing while we restore).
       ok=$(awk -v a="$live" -v b="$got" 'BEGIN { n = split(a, x, " "); m = split(b, y, " "); r = (n == 3 && m == 3); for (i = 1; i <= 3; i++) if (y[i] + 0 < x[i] * 0.9) r = 0; print r }')
     fi
-    pg_ctl -D "$SCRATCH" -m immediate stop >/dev/null 2>&1
+    pg_ctl -D "$SCRATCH" -m fast -w stop >/dev/null 2>&1
   fi
   rm -rf "$SCRATCH"
   echo "restore test: live [$live] restored [${got:-none}] ok=$ok"
