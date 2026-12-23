@@ -12,6 +12,8 @@ export function makeFirecrawl(): FirecrawlLike | undefined {
       const res = await app.scrapeUrl(url, {
         formats: opts.formats,
         ...(opts.jsonSchema ? { jsonOptions: { schema: opts.jsonSchema } } : {}),
+        ...(opts.waitMs ? { waitFor: opts.waitMs } : {}),
+        proxy: "basic", // never the stealth proxy: a site that blocks bots has said no (and it costs 5x)
         timeout: 30_000,
       } as Parameters<typeof app.scrapeUrl>[1]);
       if (!res.success) {
@@ -28,6 +30,11 @@ export function makeFirecrawl(): FirecrawlLike | undefined {
         finalUrl: md?.url ?? md?.sourceURL,
         creditsUsed: opts.formats.includes("json") ? 5 : 1,
       };
+    },
+    async search(query, limit) {
+      const res = await app.search(query, { limit });
+      if (!res.success) throw new Error(`firecrawl search: ${res.error}`);
+      return res.data.flatMap((d) => (d.url ? [{ url: d.url, title: d.title }] : []));
     },
   };
 }

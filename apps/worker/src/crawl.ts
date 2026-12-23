@@ -2,6 +2,7 @@ import {
   apifyEstimateUsd,
   budgetedStep,
   compact,
+  DeniedError,
   getAdapter,
   hasAdapter,
   htmlToText,
@@ -14,10 +15,13 @@ import {
   type RawJob,
 } from "@job-radar/core";
 import {
+  and,
   companies,
   eq,
+  gte,
   ingestSnapshot,
   knownJobIds,
+  providerUsage,
   rawPayloads,
   recordCrawlFailure,
   sourcePolicy,
@@ -26,9 +30,13 @@ import {
   type IngestReport,
 } from "@job-radar/db";
 import type { Deps } from "./deps";
+import { firecrawlBrowser, guardRefusals } from "./fallback";
 import { info, warn } from "./log";
 
 const APIFY_ELIGIBLE = new Set(["workday", "icims", "successfactors"]);
+/** Firecrawl listing: at most once a week per company, and a handful of pages each time. */
+const FIRECRAWL_EVERY_MS = 6.5 * 864e5;
+const FIRECRAWL_MAX_PAGES = 6;
 const TRACK_KEYWORDS = ["software engineer", "associate", "devops", "machine learning", "data engineer", "graduate"];
 
 export interface CrawlOptions {
@@ -83,9 +91,10 @@ export async function crawlCompany(deps: Deps, company: CompanyRow, o: CrawlOpti
 
   const adapter = getAdapter(company.ats);
   const ref = { id: company.id, name: company.name, domain: company.domain, aliases: company.aliases, ats: company.ats, atsSlug: company.atsSlug, careersUrl: company.careersUrl };
+  const guard = guardRefusals(deps.http, adapter.tier === "browser" || company.ats === "workday" ? deps.browser() : undefined);
   const ctx: AdapterContext = {
-    http: deps.http,
-    browser: adapter.tier === "browser" || company.ats === "workday" ? deps.browser() : undefined,
+    http: guard.http,
+    browser: guard.browser,
     knownJobIds: o.dry ? new Set() : await knownJobIds(deps.db, company.id),
     maxDetailFetches: o.maxDetailFetches ?? (o.dry ? 5 : 40),
     ai: deps.ai,
@@ -95,13 +104,37 @@ export async function crawlCompany(deps: Deps, company: CompanyRow, o: CrawlOpti
   const runId = await startCrawlRun(deps.db, company, { dry: o.dry, worker: deps.workerName });
   const ownLabel = adapter.tier === "browser" ? "own-playwright" : "own-http";
 
-  // Escalation: own adapter (which already falls back to own Playwright where supported) → Apify → skip.
+  // Escalation: own adapter (which already falls back to own Playwright where supported) → Firecrawl → Apify → skip.
+  const canFirecrawl = adapter.tier === "browser" && !!deps.firecrawl;
+  let ownEmpty: ListResult | undefined;
   const steps = [
     {
       name: ownLabel,
-      run: async (): Promise<ListResult | null> => adapter.listJobs(ref, ctx),
+      run: async (): Promise<ListResult | null> => {
+        const r = await adapter.listJobs(ref, ctx);
+        if (r.jobs.length || !canFirecrawl) return r;
+        ownEmpty = r; // read the page but saw no jobs: maybe none, maybe a page we can't render
+        return null;
+      },
     },
   ];
+  if (canFirecrawl) {
+    steps.push({
+      name: "firecrawl",
+      run: async () => {
+        const no = guard.refused();
+        if (no) throw new DeniedError(`site refused us (${no}); not using Firecrawl`);
+        const [recent] = await deps.db
+          .select({ id: providerUsage.id })
+          .from(providerUsage)
+          .where(and(eq(providerUsage.companyId, company.id), eq(providerUsage.provider, "firecrawl"), eq(providerUsage.task, "list"), gte(providerUsage.at, new Date(Date.now() - FIRECRAWL_EVERY_MS))))
+          .limit(1);
+        if (recent && !o.force) throw new DeniedError("Firecrawl already tried this week");
+        const r = await adapter.listJobs(ref, { ...ctx, browser: firecrawlBrowser(deps, company.id, guard.refused, FIRECRAWL_MAX_PAGES), maxDetailFetches: 25 });
+        return r.jobs.length ? r : null;
+      },
+    });
+  }
   const canApify = APIFY_ELIGIBLE.has(company.ats) && deps.apify && company.careersUrl;
   if (canApify) {
     const weeklyFull = !company.lastApifyFullAt || Date.now() - company.lastApifyFullAt.getTime() > 7 * 864e5;
@@ -131,6 +164,10 @@ export async function crawlCompany(deps: Deps, company: CompanyRow, o: CrawlOpti
   }
 
   const res = await runChain(steps);
+  if (!res.value && ownEmpty) {
+    res.value = ownEmpty;
+    res.via = ownLabel;
+  }
   const firstErr = res.attempts.find((a) => a.outcome === "error")?.detail ?? "";
   if (!res.value) {
     const blocked = /blocked|circuit_open|403|challenge/i.test(firstErr);

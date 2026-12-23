@@ -1,13 +1,15 @@
 import { getAdapter, hasAdapter, type ListResult } from "@job-radar/core";
 import { and, companies, eq, ilike, inArray, jobs, sql, type CompanyRow } from "@job-radar/db";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { crawlCompany } from "./crawl";
 import { makeDeps, type Deps } from "./deps";
 import { detectCompany } from "./detect";
+import { discoverBoard, type Candidate, type FoundBoard } from "./discover";
 import { env } from "./env";
+import { findCareers } from "./findcareers";
 import { info } from "./log";
 import { seed } from "./seed";
 import { runAudit, verifyCompanyJobs, verifyOne } from "./verifyjobs";
@@ -30,6 +32,8 @@ const { positionals, values } = parseArgs({
     url: { type: "string" },
     details: { type: "string" },
     all: { type: "boolean", default: false },
+    out: { type: "string" },
+    find: { type: "boolean", default: false },
   },
 });
 const cmd = positionals[0];
@@ -88,6 +92,29 @@ async function main() {
   if (cmd === "crawl" && values.shard !== undefined && !env.DATABASE_URL && env.INGEST_URL) {
     return ghaCrawl(Number(values.shard), Number(values.of));
   }
+  if (cmd === "discover") {
+    // Free: try company names on public job boards, keep the ones hiring in India. No database needed.
+    if (!values.file || !values.out) throw new Error("discover needs --file candidates.json --out found.json");
+    const base = process.env.INIT_CWD ?? process.cwd();
+    const list = JSON.parse(readFileSync(resolve(base, values.file), "utf8")) as Candidate[];
+    const deps = makeDeps({ withDb: false });
+    const found: FoundBoard[] = [];
+    let next = 0;
+    // Requests to one site are still one at a time; parallelism only helps across different sites.
+    await Promise.all(Array.from({ length: 8 }, async () => {
+      while (next < list.length) {
+        const c = list[next++]!;
+        const r = await discoverBoard(c, deps.http);
+        console.log(r ? `✓ ${c.name}: ${r.ats} ${r.slug ?? r.careers} (${r.indiaJobs} in India)` : `✗ ${c.name}`);
+        if (r) {
+          found.push(r);
+          writeFileSync(resolve(base, values.out!), JSON.stringify(found, null, 1));
+        }
+      }
+    }));
+    await deps.close();
+    return;
+  }
   const deps = makeDeps();
   try {
     switch (cmd) {
@@ -115,7 +142,16 @@ async function main() {
         const list = values.pending
           ? await deps.db.select().from(companies).where(and(eq(companies.ats, "unknown"), eq(companies.excluded, false)))
           : [await findCompany(deps, values.company ?? "")];
-        for (const c of list) console.log(c.name, "→", JSON.stringify(await detectCompany(deps, c, { dry: values.dry })));
+        for (const c of list) {
+          // One broken site must not stop the batch.
+          try {
+            // --find: look up a missing careers page first (Firecrawl search, ~5 credits).
+            const careersUrl = c.careersUrl ?? (values.find ? await findCareers(deps, c, { dry: values.dry }) : null);
+            console.log(c.name, "→", JSON.stringify(await detectCompany(deps, { ...c, careersUrl }, { dry: values.dry })));
+          } catch (e) {
+            console.log(c.name, "→ failed:", (e as Error).message);
+          }
+        }
         break;
       }
       case "verify": {
