@@ -1,7 +1,7 @@
 import { FetchError } from "../fetch/http";
 import type { PoliteFetcher } from "../fetch/polite";
 
-/** What we need from Firecrawl. The worker implements it with @mendable/firecrawl-js. */
+/** What we need from Firecrawl. The worker implements it over the v2 REST API. */
 export interface FirecrawlScrape {
   markdown?: string;
   rawHtml?: string;
@@ -17,7 +17,7 @@ export interface FirecrawlLike {
     opts: { formats: ("markdown" | "rawHtml" | "links" | "json")[]; jsonSchema?: Record<string, unknown>; waitMs?: number },
   ): Promise<FirecrawlScrape>;
   /** Web search: 2 credits per 10 results. */
-  search?(query: string, limit: number): Promise<{ results: { url: string; title?: string }[]; creditsUsed: number }>;
+  search?(query: string, limit: number, excludeDomains?: string[]): Promise<{ results: { url: string; title?: string }[]; creditsUsed: number }>;
 }
 
 /** Credits per Firecrawl call (free plan): scrape/map = 1, JSON extraction = +4. */

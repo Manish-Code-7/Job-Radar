@@ -41,8 +41,8 @@ export function makeFirecrawl(): FirecrawlLike | undefined {
         creditsUsed: md?.creditsUsed ?? (opts.formats.includes("json") ? 5 : 1),
       };
     },
-    async search(query, limit) {
-      const r = await post<{ data?: { web?: { url: string; title?: string }[] }; creditsUsed?: number }>("search", { query, limit, sources: ["web"], country: "IN" });
+    async search(query, limit, excludeDomains) {
+      const r = await post<{ data?: { web?: { url: string; title?: string }[] }; creditsUsed?: number }>("search", { query, limit, sources: ["web"], ...(excludeDomains?.length ? { excludeDomains } : {}) });
       return { results: r.data?.web ?? [], creditsUsed: r.creditsUsed ?? 2 };
     },
   };
