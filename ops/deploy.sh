@@ -22,7 +22,7 @@ PROFILES=""
 echo "→ pulling code and (re)starting"
 "${SSH[@]}" "cd ~/job-radar && git fetch -q && git reset -q --hard origin/main && \
   export PLATFORM=linux/arm64 && \
-  docker compose build web && docker compose build worker && docker compose build migrate && docker compose build backup && \
+  docker compose build db && docker compose build web && docker compose build worker && docker compose build migrate && docker compose build backup && \
   docker compose $PROFILES up -d --remove-orphans && \
   docker image prune -f >/dev/null && docker compose ps --format '{{.Service}}: {{.Status}}'"
 echo "✓ deployed"

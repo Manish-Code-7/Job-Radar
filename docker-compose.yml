@@ -1,32 +1,79 @@
-# Job Radar on one Oracle Cloud Always Free Arm VM (linux/arm64), with the data services on Neon:
-# Postgres, Auth, Realtime, AI Gateway and the `jobstats` Function live on the Neon `production` branch
-# (see neon.ts). `neon deploy` writes their URLs/secrets into .env, which every service below reads.
-# Local: `docker compose up -d --build`. A local Postgres is still available: `--profile localdb`.
+# Job Radar on one Arm server (linux/arm64). App data and the job queue live in the `db` service here;
+# Neon only provides sign-in (accounts in its `neon_auth` schema) and the AI Gateway (see neon.ts).
+# .env keeps Neon's own DATABASE_URL (written by `neon deploy`); x-db below points the app at `db` instead.
 name: job-radar
 
 x-env: &env
   env_file: .env
   restart: unless-stopped
 
+x-db: &db-urls
+  DATABASE_URL: postgres://jobradar:${APP_DB_PASSWORD:-jobradar}@db:5432/jobradar
+  DATABASE_URL_UNPOOLED: postgres://jobradar:${APP_DB_PASSWORD:-jobradar}@db:5432/jobradar
+  QUEUE_DATABASE_URL: postgres://jobradar:${APP_DB_PASSWORD:-jobradar}@db:5432/queue
+  NEON_DATABASE_URL: ${DATABASE_URL_UNPOOLED:-} # sign-in tables only (account deletion, nightly dump)
+
+x-walg: &walg
+  WALG_S3_PREFIX: s3://${R2_BUCKET:-}/wal
+  AWS_ENDPOINT: https://${R2_ACCOUNT_ID:-}.r2.cloudflarestorage.com
+  AWS_REGION: auto
+  AWS_S3_FORCE_PATH_STYLE: "true"
+  AWS_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+  WALG_UPLOAD_CONCURRENCY: "2"
+  GOMAXPROCS: "1"
+
 services:
-  # Optional local database (offline development only). The app uses Neon by default.
-  postgres:
-    profiles: ["localdb"]
-    image: pgvector/pgvector:pg16
+  # App database + pg-boss queue. Every change is shipped to R2 (WAL-G), at most 5 minutes behind.
+  db:
+    build:
+      context: ops/postgres
+      platforms: ["${PLATFORM:-linux/arm64}"]
+    image: job-radar-db
     platform: ${PLATFORM:-linux/arm64}
     restart: unless-stopped
     environment:
+      <<: *walg
       POSTGRES_USER: jobradar
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobradar}
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD:-jobradar}
       POSTGRES_DB: jobradar
-    volumes: [pgdata:/var/lib/postgresql/data]
-    ports: ["127.0.0.1:${PG_HOST_PORT:-5432}:5432"]
+    volumes: [appdata:/var/lib/postgresql]
+    ports: ["127.0.0.1:${PG_HOST_PORT:-5432}:5432"] # this machine only
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U jobradar"]
+      test: ["CMD-SHELL", "psql -U jobradar -d queue -c 'select 1' >/dev/null"]
       interval: 5s
-      retries: 20
-    # 12 GB VM: keep Postgres modest so 3–4 Chromium instances fit.
-    command: ["postgres", "-c", "shared_buffers=512MB", "-c", "work_mem=16MB", "-c", "max_connections=60"]
+      retries: 30
+    stop_grace_period: 60s
+    shm_size: 128mb
+    oom_score_adj: -800 # if memory runs out, the crawler goes first, never the database
+    command:
+      - postgres
+      - -cshared_buffers=128MB
+      - -ceffective_cache_size=400MB
+      - -cwork_mem=8MB
+      - -cmaintenance_work_mem=64MB
+      - -cmax_connections=50
+      - -crandom_page_cost=1.1
+      - -cwal_compression=on
+      - -cmax_wal_size=512MB
+      - -carchive_mode=${WAL_ARCHIVE:-on}
+      - -carchive_timeout=300
+      - -carchive_command=wal-g wal-push %p
+
+  # Nightly full copy, weekly restore test, and a check that changes keep reaching R2. See ops/postgres/pgbackup.sh.
+  pgbackup:
+    image: job-radar-db
+    platform: ${PLATFORM:-linux/arm64}
+    restart: unless-stopped
+    user: postgres
+    entrypoint: ["pgbackup.sh"]
+    environment:
+      <<: *walg
+      PGHOST: db
+      PGPASSWORD: ${APP_DB_PASSWORD:-jobradar}
+    volumes: [appdata:/var/lib/postgresql:ro]
+    depends_on:
+      db: { condition: service_healthy }
 
   migrate:
     <<: *env
@@ -36,23 +83,10 @@ services:
       platforms: ["${PLATFORM:-linux/arm64}"]
     platform: ${PLATFORM:-linux/arm64}
     restart: "no"
-    command: ["pnpm", "--filter", "@job-radar/db", "migrate"] # uses DATABASE_URL_UNPOOLED from .env
-
-  # Job queue (pg-boss) lives here, not on Neon: pg-boss polls every second, which would keep the
-  # Neon compute awake 24/7 and burn the Free plan's monthly compute hours. Queue rows are short-lived.
-  queuedb:
-    image: postgres:18-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: queue
-      POSTGRES_PASSWORD: ${QUEUE_DB_PASSWORD:-queue}
-      POSTGRES_DB: queue
-    volumes: [queuedata:/var/lib/postgresql]
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U queue"]
-      interval: 5s
-      retries: 20
-    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=30"]
+    environment: *db-urls
+    command: ["pnpm", "--filter", "@job-radar/db", "migrate"]
+    depends_on:
+      db: { condition: service_healthy }
 
   worker:
     <<: *env
@@ -62,14 +96,17 @@ services:
       platforms: ["${PLATFORM:-linux/arm64}"]
     platform: ${PLATFORM:-linux/arm64}
     environment:
+      <<: *db-urls
       OLLAMA_URL: http://ollama:11434
       WORKER_NAME: oracle
-      QUEUE_DATABASE_URL: postgres://queue:${QUEUE_DB_PASSWORD:-queue}@queuedb:5432/queue
+      BROWSER_CONCURRENCY: ${BROWSER_CONCURRENCY:-1} # Chromium is what uses the memory
     command: ["pnpm", "--filter", "@job-radar/worker", "start"]
     shm_size: 1gb # Chromium needs shared memory
+    mem_limit: ${WORKER_MEMORY:-1100m} # over this, only the crawler restarts
+    memswap_limit: 2500m
     depends_on:
       migrate: { condition: service_completed_successfully }
-      queuedb: { condition: service_healthy }
+      db: { condition: service_healthy }
 
   web:
     <<: *env
@@ -79,11 +116,10 @@ services:
       platforms: ["${PLATFORM:-linux/arm64}"]
     platform: ${PLATFORM:-linux/arm64}
     ports: ["127.0.0.1:3000:3000"]
-    environment:
-      QUEUE_DATABASE_URL: postgres://queue:${QUEUE_DB_PASSWORD:-queue}@queuedb:5432/queue
+    environment: *db-urls
     depends_on:
       migrate: { condition: service_completed_successfully }
-      queuedb: { condition: service_healthy }
+      db: { condition: service_healthy }
 
   ollama:
     image: ollama/ollama:0.5.4
@@ -98,7 +134,9 @@ services:
       platforms: ["${PLATFORM:-linux/arm64}"]
     platform: ${PLATFORM:-linux/arm64}
     <<: *env
-    # Neon already has point-in-time restore; this adds an off-platform copy in R2.
+    environment: *db-urls
+    depends_on:
+      db: { condition: service_healthy }
 
   # Public HTTPS on our own domain (e.g. DuckDNS): Caddy gets/renews certificates automatically.
   # Needs ports 80 + 443 open in the cloud firewall. Set SITE_DOMAIN in .env.
@@ -145,8 +183,7 @@ services:
     depends_on: [web]
 
 volumes:
-  pgdata:
-  queuedata:
+  appdata:
   ollama:
   caddy_data:
   caddy_config:

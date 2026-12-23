@@ -9,7 +9,9 @@ const Env = z.object({
   DATABASE_URL: z.string().optional(),
   /** Direct (non-pooled) URL: pg-boss uses advisory locks/session state that PgBouncer transaction mode breaks. */
   DATABASE_URL_UNPOOLED: z.string().optional(),
-  /** Separate Postgres for the pg-boss queue, so its 1-second polling never keeps Neon awake. */
+  /** Neon, for the sign-in tables only (`neon_auth`), when the app database lives elsewhere. */
+  NEON_DATABASE_URL: z.string().optional(),
+  /** pg-boss queue database. */
   QUEUE_DATABASE_URL: z.string().optional(),
   WORKER_NAME: z.enum(["oracle", "gha", "fallback"]).default("oracle"),
   CRAWL_CONTACT_URL: z.string().default("https://github.com/job-radar/job-radar#crawler"),

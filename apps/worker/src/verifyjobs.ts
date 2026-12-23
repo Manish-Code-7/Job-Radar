@@ -3,6 +3,7 @@ import {
   and,
   atsPolicy,
   companies,
+  createDb,
   deletionRequests,
   eq,
   gte,
@@ -21,6 +22,7 @@ import {
   type JobRow,
 } from "@job-radar/db";
 import type { Deps } from "./deps";
+import { env } from "./env";
 import { info } from "./log";
 
 export type CheckKind = "company" | "on-click" | "user-report" | "audit" | "manual";
@@ -166,7 +168,7 @@ export async function maintenance(deps: Deps) {
     await deps.db.update(jobs).set({ status: "archived", updatedAt: now }).where(inArray(jobs.id, ids.slice(i, i + 500)));
   }
   await deps.db.delete(rawPayloads).where(lt(rawPayloads.expiresAt, now));
-  // Storage retention (Neon Free has a small storage cap):
+  // Storage retention (keeps the server disk and the backups small):
   // 1) verification history: "still open" checks for 3 days, anything else for 14 (closure confirmation looks
   //    back 7 days at closed observations), plus each job's latest check.
   const checks = await deps.db.execute(sql`
@@ -179,11 +181,20 @@ export async function maintenance(deps: Deps) {
   info("retention", { checksDeleted: (checks as { rowCount?: number }).rowCount ?? 0, jobsDeleted: (old as { rowCount?: number }).rowCount ?? 0 });
   // Account deletions: our rows were removed at request time; purge the Neon Auth identity here (≤ 7 days).
   const pending = await deps.db.select().from(deletionRequests).where(isNull(deletionRequests.completedAt));
-  for (const d of pending) {
-    await deps.db.execute(sql`delete from neon_auth.session where "userId" = ${d.userId}`);
-    await deps.db.execute(sql`delete from neon_auth.account where "userId" = ${d.userId}`);
-    await deps.db.execute(sql`delete from neon_auth."user" where id = ${d.userId}`);
-    await deps.db.update(deletionRequests).set({ completedAt: now }).where(eq(deletionRequests.userId, d.userId));
+  if (pending.length) {
+    // Sign-in accounts stay on Neon even though the app's own data does not.
+    const auth = env.NEON_DATABASE_URL ? createDb(env.NEON_DATABASE_URL, 1) : undefined;
+    const authDb = auth?.db ?? deps.db;
+    try {
+      for (const d of pending) {
+        await authDb.execute(sql`delete from neon_auth.session where "userId" = ${d.userId}`);
+        await authDb.execute(sql`delete from neon_auth.account where "userId" = ${d.userId}`);
+        await authDb.execute(sql`delete from neon_auth."user" where id = ${d.userId}`);
+        await deps.db.update(deletionRequests).set({ completedAt: now }).where(eq(deletionRequests.userId, d.userId));
+      }
+    } finally {
+      await auth?.pool.end();
+    }
   }
   info("maintenance", { archived: ids.length, accountsPurged: pending.length });
 }

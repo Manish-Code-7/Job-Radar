@@ -63,17 +63,17 @@ export async function startQueue(deps: Deps) {
         ),
       )
       .catch(async (e: Error) => {
-        await beat(boss, "neon", false, e.message);
+        await beat(boss, "database", false, e.message);
         throw e;
       });
-    await beat(boss, "neon", true);
+    await beat(boss, "database", true);
     for (const c of due) await boss.send(Q.crawl, { companyId: c.id }, { singletonKey: `crawl:${c.id}`, retryLimit: 1 });
     // Jobs stuck pending/unknown get another look.
     info("scheduled crawls", { hour: h, count: due.length });
   });
-  // Record whether Neon answered this hour (the scheduler above is the hourly Neon query).
+  // Record whether the app database answered this hour (the scheduler above queries it hourly).
   boss.on("error", (e) => {
-    if (/quota|53000|ECONNREFUSED|terminat|timeout/i.test(e.message)) void beat(boss, "neon", false, e.message);
+    if (/quota|53000|ECONNREFUSED|terminat|timeout/i.test(e.message)) void beat(boss, "database", false, e.message);
   });
 
   // Crawls: 2 API-tier in parallel is fine (each domain is still serialised by the polite fetcher).

@@ -3,11 +3,11 @@ import { boss } from "@/lib/boss";
 export const dynamic = "force-dynamic";
 
 /**
- * Public health check for uptime monitoring. Reads only the worker's heartbeats in the local queue
- * database, so polling it never wakes Neon. 200 = healthy, 503 = something needs attention.
+ * Public health check for uptime monitoring. Reads the heartbeats written by the worker and by the
+ * backup service (wal = changes reaching R2, backup = nightly copy, restore = weekly restore test). 200 = healthy, 503 = something needs attention.
  */
 export async function GET() {
-  const limits: Record<string, number> = { worker: 15, neon: 135, crawl: 26 * 60 }; // minutes
+  const limits: Record<string, number> = { worker: 15, database: 135, crawl: 26 * 60, wal: 30, backup: 30 * 60, restore: 9 * 24 * 60 }; // minutes
   try {
     const b = await boss();
     const { rows } = await b.getDb().executeSql(`select key, ok, detail, extract(epoch from now() - at) / 60 as mins from public.health`, []);

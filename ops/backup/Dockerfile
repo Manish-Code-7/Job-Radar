@@ -1,5 +1,5 @@
-# Nightly pg_dump of the Neon database → Cloudflare R2 (S3-compatible). Keeps the last 14 dumps.
-# The client must match the server major version: Neon production runs Postgres 18.
+# Nightly pg_dump of the app database and of the Neon sign-in tables → Cloudflare R2. Keeps the last 14 of each.
+# A second, independent copy next to WAL-G (ops/postgres). The client must match the server major version (18).
 FROM postgres:18-alpine
 RUN apk add --no-cache aws-cli tzdata bash
 ENV TZ=Asia/Kolkata

@@ -4,8 +4,7 @@ import { createDb, type Db } from "@job-radar/db";
 const g = globalThis as unknown as { __jrDb?: Db };
 
 /**
- * Neon Postgres over the pooled URL (PgBouncer) — right for request/response traffic from a
- * long-running Next server. Created lazily on first use, so `next build` (e.g. in Docker, where no
+ * The app database (the `db` service on our server). Created lazily on first use, so `next build` (e.g. in Docker, where no
  * secrets exist at build time) never needs DATABASE_URL.
  */
 function instance(): Db {

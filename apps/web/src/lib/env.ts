@@ -14,12 +14,6 @@ export const env = {
   get NEON_AUTH_COOKIE_SECRET() {
     return required("NEON_AUTH_COOKIE_SECRET");
   },
-  get NEON_REALTIME_URL() {
-    return required("NEON_REALTIME_URL");
-  },
-  get NEON_REALTIME_SECRET() {
-    return required("NEON_REALTIME_SECRET");
-  },
   ADMIN_EMAILS: (process.env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
   INGEST_TOKEN: process.env.INGEST_TOKEN ?? "",
   CRAWL_CONTACT_URL: process.env.CRAWL_CONTACT_URL ?? "https://github.com/job-radar/job-radar#crawler",
