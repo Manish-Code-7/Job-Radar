@@ -14,6 +14,8 @@ export const DirectoryRow = z.object({
   careers: z.string().optional().nullable(),
   readable: z.union([z.boolean(), z.string()]).optional().nullable(),
   note: z.string().optional().nullable(),
+  /** Office cities, when known. The original directory is Bengaluru-only and leaves this out. */
+  cities: z.array(z.string()).optional(),
 });
 export type DirectoryRow = z.infer<typeof DirectoryRow>;
 
@@ -70,7 +72,7 @@ export async function seed(db: Db, file: string, enqueueDetect?: (companyId: str
     const values = {
       name: r.name.trim(),
       domain: domainOf(r.careers),
-      cities: ["Bengaluru"], // the directory is Bengaluru-only; `area` (e.g. "Manyata Tech Park") is kept in seedMeta
+      cities: r.cities ?? ["Bengaluru"], // the directory is Bengaluru-only; `area` (e.g. "Manyata Tech Park") is kept in seedMeta
       kind: services ? ("services" as const) : k.kind,
       ats,
       atsSlug: r.slug ?? null,

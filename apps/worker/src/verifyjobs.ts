@@ -167,9 +167,10 @@ export async function maintenance(deps: Deps) {
   }
   await deps.db.delete(rawPayloads).where(lt(rawPayloads.expiresAt, now));
   // Storage retention (Neon Free has a small storage cap):
-  // 1) verification history: keep 14 days, plus each job's latest check (closure confirmation looks back 7 days).
+  // 1) verification history: "still open" checks for 3 days, anything else for 14 (closure confirmation looks
+  //    back 7 days at closed observations), plus each job's latest check.
   const checks = await deps.db.execute(sql`
-    delete from job_checks c where c.at < now() - interval '14 days'
+    delete from job_checks c where (c.at < now() - interval '14 days' or (c.at < now() - interval '3 days' and c.verdict = 'open' and c.closed_observation is null))
       and c.id <> (select c2.id from job_checks c2 where c2.job_id = c.job_id order by c2.at desc limit 1)`);
   // 2) archived jobs never match again, so their embeddings are dead weight.
   await deps.db.execute(sql`update jobs set embedding = null where status = 'archived' and embedding is not null`);
