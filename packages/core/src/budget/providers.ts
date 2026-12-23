@@ -16,8 +16,8 @@ export interface FirecrawlLike {
     url: string,
     opts: { formats: ("markdown" | "rawHtml" | "links" | "json")[]; jsonSchema?: Record<string, unknown>; waitMs?: number },
   ): Promise<FirecrawlScrape>;
-  /** Web search; costs about one credit per result. */
-  search?(query: string, limit: number): Promise<{ url: string; title?: string }[]>;
+  /** Web search: 2 credits per 10 results. */
+  search?(query: string, limit: number): Promise<{ results: { url: string; title?: string }[]; creditsUsed: number }>;
 }
 
 /** Credits per Firecrawl call (free plan): scrape/map = 1, JSON extraction = +4. */

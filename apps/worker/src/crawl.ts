@@ -164,13 +164,14 @@ export async function crawlCompany(deps: Deps, company: CompanyRow, o: CrawlOpti
   }
 
   const res = await runChain(steps);
-  if (!res.value && ownEmpty) {
+  // An empty page is a normal result; an empty page from a site that refused us is a block, and must say so.
+  if (!res.value && ownEmpty && !guard.refused()) {
     res.value = ownEmpty;
     res.via = ownLabel;
   }
   const firstErr = res.attempts.find((a) => a.outcome === "error")?.detail ?? "";
   if (!res.value) {
-    const blocked = /blocked|circuit_open|403|challenge/i.test(firstErr);
+    const blocked = !!guard.refused() || /blocked|circuit_open|403|challenge/i.test(firstErr);
     const reason = res.attempts.map((a) => `${a.step}:${a.outcome}${a.detail ? ` (${a.detail})` : ""}`).join(" → ");
     warn("crawl failed", { company: company.name, reason });
     if (!o.dry) await recordCrawlFailure(deps.db, company, runId, reason, blocked ? "blocked" : "failed");

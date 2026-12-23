@@ -1,40 +1,49 @@
-import FirecrawlApp from "@mendable/firecrawl-js";
 import type { ApifyAtsInput, ApifyLike, FirecrawlLike } from "@job-radar/core";
 import { ApifyClient } from "apify-client";
 import { env } from "./env";
 
-/** Firecrawl free plan: 1,000 credits/month, 2 concurrent. Only ever called through the BudgetRouter. */
+const FIRECRAWL = "https://api.firecrawl.dev/v2";
+
+/** Firecrawl v2 REST. Free plan: 1,000 credits/month, 2 concurrent. Only ever called through the BudgetRouter. */
 export function makeFirecrawl(): FirecrawlLike | undefined {
-  if (!env.FIRECRAWL_API_KEY) return undefined;
-  const app = new FirecrawlApp({ apiKey: env.FIRECRAWL_API_KEY });
+  const key = env.FIRECRAWL_API_KEY;
+  if (!key) return undefined;
+  const post = async <T>(path: string, body: unknown): Promise<T> => {
+    const res = await fetch(`${FIRECRAWL}/${path}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(60_000),
+    });
+    const json = (await res.json().catch(() => ({}))) as T & { success?: boolean; error?: string };
+    // The status lets the router retry 429s; the key is never part of the message.
+    if (!res.ok || json.success === false) throw Object.assign(new Error(`firecrawl ${path}: ${json.error ?? `HTTP ${res.status}`}`), { status: res.status });
+    return json;
+  };
   return {
     async scrape(url, opts) {
-      const res = await app.scrapeUrl(url, {
-        formats: opts.formats,
-        ...(opts.jsonSchema ? { jsonOptions: { schema: opts.jsonSchema } } : {}),
-        ...(opts.waitMs ? { waitFor: opts.waitMs } : {}),
+      const { data } = await post<{ data: { markdown?: string; rawHtml?: string; links?: string[]; json?: unknown; metadata?: { statusCode?: number; url?: string; sourceURL?: string; creditsUsed?: number } } }>("scrape", {
+        url,
+        formats: opts.formats.map((f) => (f === "json" ? { type: "json", schema: opts.jsonSchema } : f)),
+        maxAge: 0, // v2 serves pages up to 2 days old by default; we promise "checked open", so always fetch live
         proxy: "basic", // never the stealth proxy: a site that blocks bots has said no (and it costs 5x)
         timeout: 30_000,
-      } as Parameters<typeof app.scrapeUrl>[1]);
-      if (!res.success) {
-        const err = Object.assign(new Error(`firecrawl: ${res.error}`), { status: (res as { statusCode?: number }).statusCode });
-        throw err;
-      }
-      const md = res.metadata as { statusCode?: number; url?: string; sourceURL?: string } | undefined;
+        ...(opts.waitMs ? { waitFor: opts.waitMs } : {}),
+      });
+      const md = data.metadata;
       return {
-        markdown: res.markdown,
-        rawHtml: res.rawHtml,
-        links: res.links,
-        json: (res as { json?: unknown }).json,
+        markdown: data.markdown,
+        rawHtml: data.rawHtml,
+        links: data.links,
+        json: data.json,
         statusCode: md?.statusCode,
         finalUrl: md?.url ?? md?.sourceURL,
-        creditsUsed: opts.formats.includes("json") ? 5 : 1,
+        creditsUsed: md?.creditsUsed ?? (opts.formats.includes("json") ? 5 : 1),
       };
     },
     async search(query, limit) {
-      const res = await app.search(query, { limit });
-      if (!res.success) throw new Error(`firecrawl search: ${res.error}`);
-      return res.data.flatMap((d) => (d.url ? [{ url: d.url, title: d.title }] : []));
+      const r = await post<{ data?: { web?: { url: string; title?: string }[] }; creditsUsed?: number }>("search", { query, limit, sources: ["web"], country: "IN" });
+      return { results: r.data?.web ?? [], creditsUsed: r.creditsUsed ?? 2 };
     },
   };
 }

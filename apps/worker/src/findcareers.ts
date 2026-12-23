@@ -33,13 +33,13 @@ export async function findCareers(deps: Deps, c: CompanyRow, o: { dry?: boolean 
   if (!deps.firecrawl?.search) return null;
   const r = await deps.router.spend({
     provider: "firecrawl",
-    estimate: 5,
+    estimate: 2,
     priority: Priority.Onboarding,
     task: "find-careers",
     companyId: c.id,
     async call() {
-      const v = await deps.firecrawl!.search!(`${c.name} careers open positions India`, 5);
-      return { value: v, units: v.length };
+      const v = await deps.firecrawl!.search!(`${c.name} careers open positions India`, 10);
+      return { value: v.results, units: v.creditsUsed };
     },
   });
   if (r.status !== "ok") {

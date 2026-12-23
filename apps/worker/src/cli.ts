@@ -145,7 +145,7 @@ async function main() {
         for (const c of list) {
           // One broken site must not stop the batch.
           try {
-            // --find: look up a missing careers page first (Firecrawl search, ~5 credits).
+            // --find: look up a missing careers page first (Firecrawl search, 2 credits).
             const careersUrl = c.careersUrl ?? (values.find ? await findCareers(deps, c, { dry: values.dry }) : null);
             console.log(c.name, "→", JSON.stringify(await detectCompany(deps, { ...c, careersUrl }, { dry: values.dry })));
           } catch (e) {
