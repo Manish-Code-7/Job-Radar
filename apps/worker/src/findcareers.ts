@@ -37,7 +37,7 @@ export async function findCareers(deps: Deps, c: CompanyRow, o: { dry?: boolean 
   const r = await deps.router.spend({
     provider: "firecrawl",
     estimate: 2,
-    priority: Priority.Onboarding,
+    priority: Priority.UserTriggered, // only ever run by hand, so it may use more than one day's share (never past the month)
     task: "find-careers",
     companyId: c.id,
     async call() {
